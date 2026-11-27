@@ -5,7 +5,8 @@ Approved foundation direction. React/Vite and .NET API scaffolds with
 baseline frontend and backend tests are implemented in checkpoint c06c03d.
 Local PostgreSQL/EF persistence and API health checks are implemented and
 verified and published under TECH-002 at checkpoint 05e1abd. Football modules
-and authentication remain planned.
+remain planned. Initial Auth0 sign-in/session code is present locally; full authentication
+and authorization acceptance remains pending under AUTH-002.
 Specific provider and library choices remain open where noted.
 
 ## System
@@ -49,8 +50,10 @@ and upstream tokens remain server-side. Public signup permits verified coaches
 to create organizations/teams; membership and permissions remain app-owned in
 PostgreSQL, enforced server-side. Identity uses a stable internal user ID linked
 to issuer + subject rather than mutable email. See decisions/ADR-002-identity.md.
-This is an accepted design, not implemented auth functionality. AUTH-002 follows
-after AUTH-001 decision publication and separate task approval. Production plan,
+AUTH-002 is in progress. OIDC/cookie registration, /auth/login and protected
+/api/v1/auth/session are implemented locally; owner reports eight passing tests
+and successful real signup/sign-in/email verification. Logout/CSRF, revocation,
+persisted internal users and team permissions are still pending. Production plan,
 email/MFA/environment capabilities and cost fit remain explicit gates.
 ## Cloud and infrastructure
 TECH-002 implements local PostgreSQL 18.6 in Docker Compose with host-run

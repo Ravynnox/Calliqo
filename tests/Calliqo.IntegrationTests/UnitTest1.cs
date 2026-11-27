@@ -5,11 +5,11 @@ using Xunit;
 
 namespace Calliqo.IntegrationTests;
 
-public class WeatherForecastTests : IClassFixture<WebApplicationFactory<Program>>
+public class WeatherForecastTests : IClassFixture<CalliqoApiFactory>
 {
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly CalliqoApiFactory _factory;
 
-    public WeatherForecastTests(WebApplicationFactory<Program> factory)
+    public WeatherForecastTests(CalliqoApiFactory factory)
     {
         _factory = factory;
     }

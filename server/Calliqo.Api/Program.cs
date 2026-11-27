@@ -1,5 +1,7 @@
 using Calliqo.Api.Infrastructure.Persistence;
 using Calliqo.Api.Infrastructure.Observability;
+using Calliqo.Api.Infrastructure.Authentication;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
@@ -7,6 +9,7 @@ using System.Diagnostics;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddCalliqoObservability();
+builder.Services.AddCalliqoAuthentication(builder.Configuration);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -43,6 +46,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseAuthentication();
+app.UseAuthorization();
 
 var summaries = new[]
 {
@@ -51,6 +56,33 @@ var summaries = new[]
 
 var api = app.MapGroup("/api/v1")
     .WithGroupName("v1");
+
+app.MapGet("/auth/login", () =>
+    Results.Challenge(
+        new AuthenticationProperties
+        {
+            RedirectUri = "/api/v1/auth/session",
+            IsPersistent = false,
+            AllowRefresh = false
+        },
+        authenticationSchemes: [AuthenticationExtensions.Auth0Scheme]))
+    .AllowAnonymous()
+    .ExcludeFromDescription();
+
+api.MapGet("/auth/session", (HttpContext context) =>
+{
+    var emailVerified = bool.TryParse(
+        context.User.FindFirst("email_verified")?.Value,
+        out var verified) && verified;
+
+    return Results.Ok(new
+    {
+        authenticated = true,
+        emailVerified
+    });
+})
+.RequireAuthorization()
+.WithName("GetCurrentSessionV1");
 
 api.MapGet("/weatherforecast", () =>
 {

@@ -1,13 +1,25 @@
 # API Contracts — TECH-003
 
-> Review 2026-11-02: TECH-003 is complete in published a77b651 with successful CI. Error handling, /api/v1 routing, and OpenAPI test are implemented. Earlier checkpoint failure/pending notes below are historical. Weather validation is cancelled; real validation belongs to AUTH-002. OBS-001 telemetry wiring is a separate pending task.
+> Review 2026-11-02: TECH-003 is complete in published a77b651 with successful CI. Error handling, /api/v1 routing, and OpenAPI test are implemented. Earlier checkpoint failure/pending notes below are historical. Weather validation is cancelled; real validation belongs to AUTH-002. OBS-001 is complete in faddf7d. AUTH-002 current additions are described below.
+
+
+## AUTH-002 initial authentication endpoints (local checkpoint)
+- GET /auth/login: anonymous navigation initiates backend OIDC Code + PKCE;
+  fixed post-sign-in destination /api/v1/auth/session; excluded from OpenAPI.
+- GET /api/v1/auth/session: requires Calliqo cookie; returns 200 JSON with
+  authenticated true and emailVerified boolean. Anonymous access returns 401
+  Problem Details with traceId and no login redirect. Response has no provider tokens.
+- /signin-oidc is handled by the OIDC middleware, not a business API endpoint.
+- Tests cover anonymous session and PKCE challenge; owner reports actual Auth0
+  signup/sign-in/email verification succeeded. Team access, logout/CSRF and
+  session revocation remain pending. No production-readiness claim.
 
 ## Status
 Error responses and versioned routing/OpenAPI checkpoints passed per owner.
 The owner confirmed tests pass after correcting both forecast caller URLs.
 Weather-validation exercise is cancelled; API_VALIDATION.md records its disposition.
 Validation demonstration is transferred to AUTH-002 (#10), on a real endpoint.
-CI remains pending. TECH-002 is published in 05e1abd. Current endpoint paths:
+Historical TECH-003 baseline (published 05e1abd/a77b651; CI subsequently passed). Baseline endpoint paths:
 /api/v1/weatherforecast, /health/live, /health/ready, and Development
 /openapi/v1.json. No API source or test changes were applied by Codex.
 ## Proposed conventions

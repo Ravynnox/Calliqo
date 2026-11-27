@@ -52,7 +52,7 @@ public sealed class PersistenceTests : IAsyncLifetime
     [Fact]
     public async Task Readiness_ReturnsHealthyWithAvailableDatabase()
     {
-        using var factory = new WebApplicationFactory<Program>();
+        using var factory = new CalliqoApiFactory();
 
         using var application = factory.WithWebHostBuilder(builder =>
             builder.ConfigureAppConfiguration((_, configuration) =>

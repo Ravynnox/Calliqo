@@ -5,11 +5,11 @@ using Xunit;
 
 namespace Calliqo.IntegrationTests;
 
-public sealed class ApiErrorTests : IClassFixture<WebApplicationFactory<Program>>
+public sealed class ApiErrorTests : IClassFixture<CalliqoApiFactory>
 {
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly CalliqoApiFactory _factory;
 
-    public ApiErrorTests(WebApplicationFactory<Program> factory)
+    public ApiErrorTests(CalliqoApiFactory factory)
     {
         _factory = factory;
     }

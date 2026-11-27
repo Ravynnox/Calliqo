@@ -7,14 +7,14 @@ owner controls source/configuration/infrastructure and Git changes. Present
 all actionable walkthroughs directly in chat for every task/document. Never
 read/display actual .env or User Secrets unnecessarily.
 
-## Current state — reviewed 2026-11-06
+## Current state — reviewed 2026-11-27
 - OBS-001 acceptance is verified: published faddf7d and successful CI.
 - Issue #8 is closed and Project card Done; both confirmed by remote read-back.
-- Current task: AUTH-001 — Identity decision (#9), owner approved starting on 2026-11-06.
+- Last completed decision task: AUTH-001 — Identity decision (#9), owner approved starting on 2026-11-06.
 - Owner prefers managed sign-in and public coach registration/organization-team creation.
 - Owner accepted ADR-002 on 2026-11-06: Auth0 hosted login, backend OIDC/PKCE,
   secure app cookies, eight-hour sessions and app-owned memberships. Decision
-  publication is pending; AUTH-002 implementation has not started.
+  published in 217b049. AUTH-002 is in progress; initial sign-in round trip is owner-verified.
 - FND-003 second-computer verification remains explicitly deferred.
 
 ## Published foundation
@@ -64,20 +64,43 @@ read/display actual .env or User Secrets unnecessarily.
   production readiness, or second-computer retrieval.
 
 ## Documentation and Git
-- Owner published all implementation and associated reference docs in faddf7d.
-- Completion notes written after CI remain local; include them with the next
-  meaningful owner-reviewed checkpoint. Do not require a status-only commit.
-- Prior repository-wide review checked 87 files, including 42 Markdown documents,
-  and corrected stale status summaries. Historical walkthroughs are reference.
-- No source/configuration/Git changes were performed by Codex for completion.
-- Next action: owner stages/reviews and commits/pushes the accepted decision
-  and related docs. Verify publication before closing #9; then seek approval
-  for AUTH-002 and provide its full walkthrough directly in chat.
-  AUTH-002 is not started; no provider account, paid plan, code or config created.
+- Owner published the accepted AUTH-001 decision and OBS-001 completion notes
+  in 217b0496c3a4f71feff56199df605ef5f2641e65. Local HEAD and live GitHub main
+  matched on 2026-11-06; the working tree was clean before these handoff updates.
+- AUTH-001 issue #9 is closed/completed and Project Done; AUTH-002 issue #10
+  is open and Project In Progress. Remote read-back verified on 2026-11-27.
+- Current task: AUTH-002 (#10), walkthrough approved on 2026-11-27. First checkpoint:
+  Auth0 development signup/sign-in round trip now reported working; broader acceptance remains pending.
+- These completion-status notes can accompany the next meaningful checkpoint;
+  no separate status-only commit is required. No tests run for documentation-only work.
 
-## AUTH-001 tracking verification — 2026-11-06
-GitHub issue #9 is open, its body matches the local snapshot, and its Project
-card is In Progress. Draft ADR-002 is local; source/configuration and Git were
-not changed. No tests are needed for the decision/documentation-only work;
-whitespace checks passed at review. Owner has since approved provider/design;
-decision publication remains pending.
+## AUTH-002 current checkpoint
+- Screenshots show development-tagged Auth0 tenant and Calliqo Development Regular
+  Web Application, email/password connection enabled, and public signup allowed.
+  Owner reports URL settings and backend User Secrets saved; secrets were not inspected.
+- OpenID Connect 10.0.5 reference and cookie/OIDC registration source were inspected.
+  Program.cs now registers authentication, middleware, fixed-target /auth/login, and
+  protected /api/v1/auth/session. Session output contains authenticated/emailVerified.
+- Owner supplied initial eight-test output: both projects compiled; six tests passed,
+  including anonymous-session 401/Problem Details and PKCE challenge tests; two
+  persistence tests could not connect to Docker. Owner reports subsequent rerun
+  passed all eight after Docker availability guidance. No independent rerun claimed.
+- Owner reports manual HTTPS health success, anonymous session 401, Auth0 hosted
+  login, test coach signup, and authenticated JSON after the actual callback.
+  This verifies the initial provider/cookie round trip by owner report; email
+  verification is now also confirmed by owner report (emailVerified true).
+- Next: owner reviews and publishes a partial AUTH-002 checkpoint referencing #10,
+  then verifies CI. Logout with CSRF protection and session controls follow.
+- Remaining: logout/CSRF, session revocation, persisted internal users, organizations,
+  memberships/permissions, entitlements, browser integration and real-write validation.
+  AUTH-002 remains open/In Progress and has no published implementation checkpoint.
+
+## Resolved local execution symptoms
+Smart App Control blocked the API DLL with 0x800711C7. Read-only event logs identified
+policy 0283ac0f-fff1-49ae-ada1-8a933130cad6, already active in early November. SDK/runtime
+matched earlier versions; DLL had no Zone.Identifier. Nov 13 update records and both
+pending-restart flags were observed. Owner reports startup/HTTPS success after restart
+guidance; exact cause remains unproven. Keep Smart App Control On. Earlier advice to
+turn it Off was withdrawn after the owner saw a reinstall warning. No OS protection
+settings or restarts were performed by Codex. Earlier Docker fixture failures are
+superseded by the owner-reported successful eight-test rerun.

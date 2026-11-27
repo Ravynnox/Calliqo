@@ -1,17 +1,20 @@
 # Testing
 
 ## Current status
-Repository review 2026-11-02: one frontend test and six backend Fact tests are
-implemented. Owner supplied a successful Release build and six passing tests (zero failed/skipped) on 2026-11-04; OBS-001 remote CI remains pending. Published CI run 41551585014 passed all of them for a77b651,
-including frontend lint/build and warning-free backend Release build. Owner
-also reports build/four tests/audit passed after OpenTelemetry package additions.
-Codex did not rerun tests during this source/documentation review.
+AUTH-002 local checkpoint (2026-11-27): owner reports all eight backend tests
+passed after Docker Desktop became available. New tests cover anonymous session
+401/Problem Details and PKCE login redirect, using a shared test host with fake
+credentials and static provider metadata. Owner also reports real Auth0 signup,
+sign-in, authenticated session and verified-email claims succeeded in a browser.
+No independent test rerun or AUTH-002 remote CI result is claimed.
 
-OBS-001 telemetry wiring and the fifth/sixth tests are now implemented locally.
-Owner reports manual telemetry checks passed; Release build/six tests also passed. Remote CI is next after publication. Playwright/device coverage belongs to later workflows. Renaming
-UnitTest1.cs is optional; its WeatherForecastTests class is valid as written.
-TECH-001 and TECH-002 walkthroughs below are historical reference, not a list
-of missed changes. Do not regenerate or overwrite working tests from them.
+Published OBS-001 CI run 41898883349 passed one frontend and six backend tests
+for faddf7d. AUTH-002 adds two backend tests; frontend source is unchanged.
+Logout/CSRF, revocation, user/team authorization and real-write validation tests
+remain pending. Playwright/device coverage follows later workflows.
+
+The setup walkthroughs below are historical reference. Do not regenerate working
+tests from them. UnitTest1.cs currently contains the valid WeatherForecastTests class.
 ## Frontend baseline — owner walkthrough
 Objective: establish Vitest, DOM rendering, and user interaction assertions
 using the existing starter counter. This temporary scaffold test verifies

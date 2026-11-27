@@ -6,11 +6,11 @@ using Xunit;
 
 namespace Calliqo.IntegrationTests;
 
-public sealed class OpenApiTests : IClassFixture<WebApplicationFactory<Program>>
+public sealed class OpenApiTests : IClassFixture<CalliqoApiFactory>
 {
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly CalliqoApiFactory _factory;
 
-    public OpenApiTests(WebApplicationFactory<Program> factory)
+    public OpenApiTests(CalliqoApiFactory factory)
     {
         _factory = factory;
     }

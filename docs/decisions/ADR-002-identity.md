@@ -2,8 +2,11 @@
 
 - Date: 2026-11-06.
 - Task: AUTH-001 ([#9](https://github.com/Ravynnox/Calliqo/issues/9)).
-- Status: Accepted by owner on 2026-11-06; documentation publication pending.
-- No auth source, package, migration, service account, or provider tenant has been created.
+- Status: Accepted by owner on 2026-11-06; published in 217b049 (verified 2026-11-06).
+- At decision acceptance, no auth implementation or provider tenant existed.
+- AUTH-002 now has a development tenant and local OIDC/cookie sign-in/session code;
+  owner reports eight passing tests and real signup/sign-in/email verification.
+  Logout/session controls and app-owned authorization remain pending.
 
 ## Owner-confirmed requirements
 - Minimize account-management operations using a managed sign-in provider.

@@ -15,7 +15,10 @@ checkpoint 05e1abd. TECH-003 API conventions and CI are published in a77b651;
 both CI jobs passed. OBS-001 telemetry is published in faddf7d, with successful
 CI, six backend tests, and owner-verified local Grafana/failure-recovery checks.
 AUTH-001 selects Auth0 with backend OIDC and browser cookies; the owner has
-accepted the decision. Documentation publication and AUTH-002 implementation follow.
+accepted and published the decision in 217b049. AUTH-002 now has local backend
+sign-in/session code, eight owner-reported passing tests, and owner-verified
+signup, sign-in and email verification. Logout/session controls, app users and
+team authorization remain pending; AUTH-002 is not complete.
 Football features remain planned.
 
 ## Start here

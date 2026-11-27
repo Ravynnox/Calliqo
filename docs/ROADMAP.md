@@ -13,8 +13,8 @@ Complete requires verified acceptance criteria and committed documentation.
 | TECH-002 API/database connection | TECH-001 | Compose startup, migrations, health and persistence verified | Complete | [#6](https://github.com/Ravynnox/Calliqo/issues/6) |
 | TECH-003 API conventions and CI | TECH-002 | Versioned API, OpenAPI, errors and CI checks; request-validation demonstration transferred to AUTH-002 | Complete | [#7](https://github.com/Ravynnox/Calliqo/issues/7) |
 | OBS-001 Baseline telemetry | TECH-003 | Correlated request logs, metrics and traces verified | Complete | [#8](https://github.com/Ravynnox/Calliqo/issues/8) |
-| AUTH-001 Identity decision | FND-001 | Accepted identity ADR | In progress | [#9](https://github.com/Ravynnox/Calliqo/issues/9) |
-| AUTH-002 Sign-in and teams | AUTH-001, TECH-003 | Memberships, permissions and initial entitlements work; real request validation and error contracts tested | Planned | [#10](https://github.com/Ravynnox/Calliqo/issues/10) |
+| AUTH-001 Identity decision | FND-001 | Accepted identity ADR | Complete | [#9](https://github.com/Ravynnox/Calliqo/issues/9) |
+| AUTH-002 Sign-in and teams | AUTH-001, TECH-003 | Memberships, permissions and initial entitlements work; real request validation and error contracts tested | In progress | [#10](https://github.com/Ravynnox/Calliqo/issues/10) |
 | AUTH-003 Team isolation | AUTH-002 | Unauthorized reads, writes and relationships rejected | Planned | [#11](https://github.com/Ravynnox/Calliqo/issues/11) |
 | DOM-001 Football domain | AUTH-003 | Formats, rules, seasons and rosters validated | Planned | [#12](https://github.com/Ravynnox/Calliqo/issues/12) |
 | PLAY-001 Structured play contract | DOM-001 | Versioned schema and round-trip tests | Planned | [#13](https://github.com/Ravynnox/Calliqo/issues/13) |
@@ -74,3 +74,7 @@ decision publication remains pending.
 AUTH-001 decision accepted on 2026-11-06: Auth0 Universal Login, backend OIDC
 with secure app cookies and app-owned team authorization. ADR-002 is accepted;
 owner publication remains before completion. AUTH-002 is not started.
+
+AUTH-001 acceptance complete: decision/docs published in 217b049; live GitHub main verified on 2026-11-06. Issue closure/Project Done pending authorized updates. AUTH-002 is proposed next, awaiting owner approval.
+
+2026-11-27: AUTH-002 walkthrough approved; initial provider setup pending owner completion. AUTH-001 tracking closure requested after re-verifying published 217b049.

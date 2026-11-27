@@ -6,7 +6,7 @@ GitHub issue: [#9](https://github.com/Ravynnox/Calliqo/issues/9)
 Choose an established authentication approach before implementing accounts.
 
 ## Roadmap status
-In progress. Owner accepted ADR-002 on 2026-11-06; decision publication remains.
+Complete. Accepted ADR-002 published in 217b049; live GitHub main verified on 2026-11-06.
 
 ## Dependencies
 [FND-001 (#1)](https://github.com/Ravynnox/Calliqo/issues/1)
@@ -16,7 +16,7 @@ In progress. Owner accepted ADR-002 on 2026-11-06; decision publication remains.
 - [x] Accepted ADR addresses public signup/provisioning, recovery, invitations, sessions and future MFA.
 - [x] Accepted ADR evaluates browser security, costs/plan gates, operations and future API clients.
 - [x] Owner approves the selected approach before implementation.
-- [ ] Approved decision and associated documentation are committed/published by the owner.
+- [x] Approved decision and associated documentation are committed/published by the owner.
 
 ## Evidence and remaining work
 Owner accepted Auth0 Universal Login with backend OIDC Code + PKCE and secure
@@ -26,11 +26,11 @@ remaining browser/recovery/invitation/MFA direction are recorded in accepted
 ADR-002 at docs/decisions/ADR-002-identity.md. Alternatives and primary sources
 were reviewed. Production plan/features/budget remain explicit gates; no paid
 subscription, provider tenant, package, or auth implementation was created.
-Owner publication of the decision/docs is the only remaining AUTH-001 checkpoint.
+Decision/docs published in 217b0496c3a4f71feff56199df605ef5f2641e65; local HEAD and live GitHub main match.
 
 ## Project placement
-In Progress pending verified decision/documentation publication. Keep open until
-that owner-created checkpoint is published; do not start AUTH-002 automatically.
+Complete. Remote issue closed/completed and Project Done verified on 2026-11-27.
+AUTH-002 requires separate owner approval.
 ## Repository context
 - [Roadmap](https://github.com/Ravynnox/Calliqo/blob/main/docs/ROADMAP.md)
 - [Development state](https://github.com/Ravynnox/Calliqo/blob/main/docs/DEVELOPMENT_STATE.md)

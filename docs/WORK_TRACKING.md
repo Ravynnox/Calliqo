@@ -1,7 +1,7 @@
 # GitHub Work Tracking
 
 ## Current status
-- Current task: AUTH-001 (#9), approved to start; provider/design accepted; decision publication pending. Last completed: OBS-001 (#8).
+- AUTH-001 (#9) is closed/Done at published 217b049; AUTH-002 (#10) is owner-approved, open/In Progress. Remote tracking verified 2026-11-27; provider setup remains pending.
 - Owner authorized setup before version pinning; authenticated GitHub CLI as Ravynnox.
 - Repository: https://github.com/Ravynnox/Calliqo
 - Private Project: [Calliqo Development](https://github.com/users/Ravynnox/projects/2), linked to the repository.
@@ -45,7 +45,7 @@ Use a Board view grouped by Status:
 
 FND-001, FND-002, FND-004, TECH-001, TECH-002, and TECH-003 are Done.
 FND-003 remains In Progress with second-computer verification deferred.
-OBS-001 is Done. AUTH-001 is In Progress following owner task approval.
+OBS-001 and AUTH-001 are Done. AUTH-002 is In Progress following owner walkthrough approval.
 Use a note in the issue body for waiting work; no additional custom field is
 required initially.
 
@@ -146,8 +146,8 @@ need not be rewritten into a new self-referential commit after each commit.
 | TECH-002 | [API/database connection](work-items/TECH-002.md) | Complete | [#6](https://github.com/Ravynnox/Calliqo/issues/6) |
 | TECH-003 | [API conventions and CI](work-items/TECH-003.md) | Complete | [#7](https://github.com/Ravynnox/Calliqo/issues/7) |
 | OBS-001 | [Baseline telemetry](work-items/OBS-001.md) | Complete | [#8](https://github.com/Ravynnox/Calliqo/issues/8) |
-| AUTH-001 | [Identity decision](work-items/AUTH-001.md) | In progress | [#9](https://github.com/Ravynnox/Calliqo/issues/9) |
-| AUTH-002 | [Sign-in and teams](work-items/AUTH-002.md) | Planned | [#10](https://github.com/Ravynnox/Calliqo/issues/10) |
+| AUTH-001 | [Identity decision](work-items/AUTH-001.md) | Complete | [#9](https://github.com/Ravynnox/Calliqo/issues/9) |
+| AUTH-002 | [Sign-in and teams](work-items/AUTH-002.md) | In progress | [#10](https://github.com/Ravynnox/Calliqo/issues/10) |
 | AUTH-003 | [Team isolation](work-items/AUTH-003.md) | Planned | [#11](https://github.com/Ravynnox/Calliqo/issues/11) |
 | DOM-001 | [Football domain](work-items/DOM-001.md) | Planned | [#12](https://github.com/Ravynnox/Calliqo/issues/12) |
 | PLAY-001 | [Structured play contract](work-items/PLAY-001.md) | Planned | [#13](https://github.com/Ravynnox/Calliqo/issues/13) |
