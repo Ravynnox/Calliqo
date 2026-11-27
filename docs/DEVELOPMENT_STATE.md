@@ -89,11 +89,13 @@ read/display actual .env or User Secrets unnecessarily.
   login, test coach signup, and authenticated JSON after the actual callback.
   This verifies the initial provider/cookie round trip by owner report; email
   verification is now also confirmed by owner report (emailVerified true).
-- Next: owner reviews and publishes a partial AUTH-002 checkpoint referencing #10,
-  then verifies CI. Logout with CSRF protection and session controls follow.
-- Remaining: logout/CSRF, session revocation, persisted internal users, organizations,
+- Partial AUTH-002 checkpoint published: de4fd954c1081077edd998871b277f01bee32150.
+  Local HEAD and live GitHub main match; working tree was clean before this update.
+  CI run 46014714408 completed successfully; frontend and backend jobs verified.
+  Next guided checkpoint: logout with CSRF protection, followed by session controls.
+- Remaining: server-side session revocation, persisted internal users, organizations,
   memberships/permissions, entitlements, browser integration and real-write validation.
-  AUTH-002 remains open/In Progress and has no published implementation checkpoint.
+  AUTH-002 remains open/In Progress; de4fd95 is a partial implementation checkpoint.
 
 ## Resolved local execution symptoms
 Smart App Control blocked the API DLL with 0x800711C7. Read-only event logs identified
@@ -104,3 +106,19 @@ guidance; exact cause remains unproven. Keep Smart App Control On. Earlier advic
 turn it Off was withdrawn after the owner saw a reinstall warning. No OS protection
 settings or restarts were performed by Codex. Earlier Docker fixture failures are
 superseded by the owner-reported successful eight-test rerun.
+
+## Latest logout checkpoint — ready for owner publication
+- Logout endpoint, antiforgery configuration, Auth0 sid/client_id signout event,
+  fake logout metadata and LogoutTests.cs source independently inspected.
+- Codex previously ran dotnet build Calliqo.slnx --no-restore: zero warnings/errors.
+  Owner reports all fourteen backend tests now pass. No independent test rerun.
+- Automated cases cover anonymous confirmation, GET preserving session, missing/
+  invalid/mismatched antiforgery tokens preserving session, valid browser cookie
+  deletion and provider redirect. Fake provider tests do not end a real SSO session.
+- Owner reports real browser outcomes: signed-out completion message, session 401,
+  and Auth0 login page on next sign-in navigation. Browser/provider logout is
+  verified by owner report; copied-cookie revocation is not implemented.
+- Next: owner reviews/stages and publishes the logout/CSRF checkpoint referencing
+  #10, verifies CI, then proceeds to server-side session revocation within AUTH-002.
+- AUTH-002 remains open/In Progress. Persisted app users, team authorization,
+  entitlements, browser workflow and real-write validation also remain pending.

@@ -80,9 +80,33 @@ public static class AuthenticationExtensions
                 options.Scope.Add("email");
 
                 options.TokenValidationParameters.NameClaimType = "name";
+                options.Events.OnRedirectToIdentityProviderForSignOut = context =>
+                {
+                    context.ProtocolMessage.ClientId = context.Options.ClientId;
+
+                    var sessionId = context.HttpContext.User.FindFirst("sid")?.Value;
+
+                    if (!string.IsNullOrWhiteSpace(sessionId))
+                    {
+                        context.ProtocolMessage.SetParameter("logout_hint", sessionId);
+                    }
+
+                    return Task.CompletedTask;
+                };
             });
 
         services.AddAuthorization();
+        services.AddAntiforgery(options =>
+        {
+            options.Cookie.Name = "__Host-Calliqo.Antiforgery";
+            options.Cookie.Path = "/";
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            options.Cookie.SameSite = SameSiteMode.Strict;
+
+            options.FormFieldName = "__RequestVerificationToken";
+            options.HeaderName = "X-CSRF-TOKEN";
+        });
 
         return services;
     }

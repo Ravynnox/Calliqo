@@ -51,8 +51,9 @@ to create organizations/teams; membership and permissions remain app-owned in
 PostgreSQL, enforced server-side. Identity uses a stable internal user ID linked
 to issuer + subject rather than mutable email. See decisions/ADR-002-identity.md.
 AUTH-002 is in progress. OIDC/cookie registration, /auth/login and protected
-/api/v1/auth/session are implemented locally; owner reports eight passing tests
-and successful real signup/sign-in/email verification. Logout/CSRF, revocation,
+/api/v1/auth/session and CSRF-protected logout are implemented locally; owner
+reports fourteen passing tests and real signup/sign-in/email verification/logout.
+Server-side session revocation,
 persisted internal users and team permissions are still pending. Production plan,
 email/MFA/environment capabilities and cost fit remain explicit gates.
 ## Cloud and infrastructure

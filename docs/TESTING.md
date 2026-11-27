@@ -1,18 +1,18 @@
 # Testing
 
 ## Current status
-AUTH-002 local checkpoint (2026-11-27): owner reports all eight backend tests
-passed after Docker Desktop became available. New tests cover anonymous session
-401/Problem Details and PKCE login redirect, using a shared test host with fake
-credentials and static provider metadata. Owner also reports real Auth0 signup,
-sign-in, authenticated session and verified-email claims succeeded in a browser.
-No independent test rerun or AUTH-002 remote CI result is claimed.
+AUTH-002 logout checkpoint: owner reports fourteen backend tests pass, including
+six new logout cases covering anonymous confirmation, GET preserving session,
+missing/invalid/mismatched CSRF tokens, cookie deletion and provider redirect.
+Cookie/antiforgery tests use the application handlers with static provider metadata.
+Owner reports actual provider/browser logout, session 401 and fresh hosted login.
+Codex inspected source and previously ran a no-restore solution build successfully
+with zero warnings/errors; the fourteen-test rerun is owner-reported.
 
-Published OBS-001 CI run 41898883349 passed one frontend and six backend tests
-for faddf7d. AUTH-002 adds two backend tests; frontend source is unchanged.
-Logout/CSRF, revocation, user/team authorization and real-write validation tests
-remain pending. Playwright/device coverage follows later workflows.
-
+Published partial sign-in checkpoint de4fd95 passed both CI jobs in run
+46014714408. Logout source/tests are local and their new CI run remains pending.
+Server-side revocation, user/team authorization and real-write validation tests
+remain pending. Frontend source is unchanged; Playwright/device tests follow later.
 The setup walkthroughs below are historical reference. Do not regenerate working
 tests from them. UnitTest1.cs currently contains the valid WeatherForecastTests class.
 ## Frontend baseline — owner walkthrough

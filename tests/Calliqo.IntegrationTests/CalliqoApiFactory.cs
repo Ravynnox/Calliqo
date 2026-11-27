@@ -43,8 +43,11 @@ public sealed class CalliqoApiFactory : WebApplicationFactory<Program>
                             {
                                 Issuer = "https://identity.example.test/",
                                 AuthorizationEndpoint =
-                                    "https://identity.example.test/authorize"
-                            });
+                                    "https://identity.example.test/authorize",
+                                EndSessionEndpoint =
+                                    "https://identity.example.test/oidc/logout"
+                            }
+                        );
                 });
         });
     }

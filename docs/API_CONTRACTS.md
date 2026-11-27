@@ -11,9 +11,20 @@
   Problem Details with traceId and no login redirect. Response has no provider tokens.
 - /signin-oidc is handled by the OIDC middleware, not a business API endpoint.
 - Tests cover anonymous session and PKCE challenge; owner reports actual Auth0
-  signup/sign-in/email verification succeeded. Team access, logout/CSRF and
+  signup/sign-in/email verification succeeded. Team access and server-side
   session revocation remain pending. No production-readiness claim.
 
+## AUTH-002 logout endpoints (local checkpoint)
+- GET /auth/logout requires authentication and returns a non-cached confirmation
+  form with an antiforgery token. It does not end the session.
+- POST /auth/logout requires authentication and explicit antiforgery validation;
+  missing/invalid/mismatched tokens return 400 Problem Details without signing out.
+  Valid submission deletes the browser session cookie and redirects to Auth0 OIDC
+  logout, supplying client_id and the sid logout hint when available.
+- /signout-callback-oidc is handled by OIDC middleware; its fixed destination is
+  GET /auth/logged-out, an anonymous non-cached completion message.
+- Logout routes are excluded from OpenAPI. Owner reports fourteen tests and real
+  provider/browser logout checks passed. Server-side session revocation is pending.
 ## Status
 Error responses and versioned routing/OpenAPI checkpoints passed per owner.
 The owner confirmed tests pass after correcting both forecast caller URLs.
