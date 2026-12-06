@@ -7,7 +7,7 @@ owner controls source/configuration/infrastructure and Git changes. Present
 all actionable walkthroughs directly in chat for every task/document. Never
 read/display actual .env or User Secrets unnecessarily.
 
-## Current state — reviewed 2026-11-27
+## Current state — reviewed 2026-12-06
 - OBS-001 acceptance is verified: published faddf7d and successful CI.
 - Issue #8 is closed and Project card Done; both confirmed by remote read-back.
 - Last completed decision task: AUTH-001 — Identity decision (#9), owner approved starting on 2026-11-06.
@@ -107,7 +107,7 @@ turn it Off was withdrawn after the owner saw a reinstall warning. No OS protect
 settings or restarts were performed by Codex. Earlier Docker fixture failures are
 superseded by the owner-reported successful eight-test rerun.
 
-## Latest logout checkpoint — ready for owner publication
+## Latest logout checkpoint — published and CI verified
 - Logout endpoint, antiforgery configuration, Auth0 sid/client_id signout event,
   fake logout metadata and LogoutTests.cs source independently inspected.
 - Codex previously ran dotnet build Calliqo.slnx --no-restore: zero warnings/errors.
@@ -118,7 +118,40 @@ superseded by the owner-reported successful eight-test rerun.
 - Owner reports real browser outcomes: signed-out completion message, session 401,
   and Auth0 login page on next sign-in navigation. Browser/provider logout is
   verified by owner report; copied-cookie revocation is not implemented.
-- Next: owner reviews/stages and publishes the logout/CSRF checkpoint referencing
-  #10, verifies CI, then proceeds to server-side session revocation within AUTH-002.
+- Owner published logout/CSRF in 6420a1be2b8392d6be0c8493830df3b8fd12f6a4.
+  Local HEAD and live GitHub main matched; working tree was clean before these notes.
+  CI run 46020088001 passed frontend and backend jobs, verified by remote API.
+- Next: server-side session revocation within AUTH-002. These completion notes
+  can accompany its next meaningful checkpoint; no status-only commit required.
 - AUTH-002 remains open/In Progress. Persisted app users, team authorization,
   entitlements, browser workflow and real-write validation also remain pending.
+
+## Server-side session checkpoint — local verification 2026-12-06
+- AuthenticationSession, DbContext mapping and migration
+  20261127150833_AddAuthenticationSessions are present. Prior owner-supplied output
+  confirms the migration applied and fourteen baseline tests passed.
+- PostgresTicketStore source inspected: random 256-bit keys, hashed lookup keys,
+  per-key Data Protection payloads, expiry checks, identity binding and conditional
+  renewal that cannot recreate removed rows or extend original expiration.
+- Singleton ITicketStore/TimeProvider and named cookie SessionStore are now registered.
+  LogoutTests uses real disposable PostgreSQL and framework-generated cookies;
+  copied-cookie replay is checked before/after original-browser logout.
+- Focused store suite initially had one wrong exception expectation. EF/Npgsql wraps
+  transient failures in InvalidOperationException with inner NpgsqlException; test
+  corrected and owner reported the twenty-four-case suite passed.
+- Live callback initially failed because OIDC default claim actions remove iss.
+  AuthenticationExtensions now removes that deletion action, preserving the validated
+  issuer. A mapping regression test is present. Issuer/signature validation stays intact.
+- Current test inventory is twenty-six cases. Owner reports tests passed after the fix;
+  screenshot confirms authenticated true/emailVerified true, and owner reports successful
+  logout. Codex did not rerun this suite or inspect a live Auth0 callback.
+- Source/schema/test work is uncommitted. Next: owner reviews/publishes the session-store
+  checkpoint referencing #10, then verify CI. Cleanup and account-wide revocation,
+  internal users, teams/permissions, entitlements and real-write validation remain pending.
+- Owner changed global.json to SDK 10.0.400 with latestFeature; read-only dotnet --version
+  selected 10.0.404. This SDK change must be explicit in owner staging/review and new CI.
+  No SDK/config/source changes were made by Codex.
+- Production Data Protection key persistence/protection/sharing remains a cloud/IaC gate.
+  AUTH-002 remains open/In Progress; the current checkpoint does not complete it.
+
+Pre-commit formatting check found trailing spaces on the blank line after ClaimActions.Remove(iss) in AuthenticationExtensions.cs (line 77 at review). Owner must clear that whitespace and rerun staged diff check. Codex left source unchanged. Owner staging walkthrough explicitly includes existing global.json SDK change together with session source/tests/migration and documentation; new CI verification remains pending.

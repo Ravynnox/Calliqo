@@ -22,6 +22,50 @@ namespace Calliqo.Api.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Calliqo.Api.Infrastructure.Authentication.AuthenticationSession", b =>
+                {
+                    b.Property<string>("SessionKeyHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("session_key_hash");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<DateTimeOffset>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at_utc");
+
+                    b.Property<string>("Issuer")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("issuer");
+
+                    b.Property<byte[]>("ProtectedTicket")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("protected_ticket");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("subject");
+
+                    b.HasKey("SessionKeyHash");
+
+                    b.HasIndex("ExpiresAtUtc");
+
+                    b.HasIndex("Issuer", "Subject");
+
+                    b.ToTable("authentication_sessions", "identity", t =>
+                        {
+                            t.HasCheckConstraint("ck_authentication_sessions_expiry", "expires_at_utc > created_at_utc");
+                        });
+                });
+
             modelBuilder.Entity("Calliqo.Api.Infrastructure.Persistence.PersistenceProbe", b =>
                 {
                     b.Property<Guid>("Id")

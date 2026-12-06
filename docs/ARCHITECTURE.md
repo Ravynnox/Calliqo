@@ -52,9 +52,11 @@ PostgreSQL, enforced server-side. Identity uses a stable internal user ID linked
 to issuer + subject rather than mutable email. See decisions/ADR-002-identity.md.
 AUTH-002 is in progress. OIDC/cookie registration, /auth/login and protected
 /api/v1/auth/session and CSRF-protected logout are implemented locally; owner
-reports fourteen passing tests and real signup/sign-in/email verification/logout.
-Server-side session revocation,
-persisted internal users and team permissions are still pending. Production plan,
+reports passing tests (twenty-six-case inventory) and real browser signup/sign-in/
+email verification/logout. Cookie SessionStore now uses PostgreSQL-backed hashed
+session references and per-key Data Protection tickets. Logout removes the session
+record; replayed copies are rejected. Account-wide revocation, cleanup, production
+key lifecycle, persisted internal users and team permissions remain pending. Production plan,
 email/MFA/environment capabilities and cost fit remain explicit gates.
 ## Cloud and infrastructure
 TECH-002 implements local PostgreSQL 18.6 in Docker Compose with host-run

@@ -1,18 +1,22 @@
 # Testing
 
 ## Current status
-AUTH-002 logout checkpoint: owner reports fourteen backend tests pass, including
-six new logout cases covering anonymous confirmation, GET preserving session,
-missing/invalid/mismatched CSRF tokens, cookie deletion and provider redirect.
-Cookie/antiforgery tests use the application handlers with static provider metadata.
-Owner reports actual provider/browser logout, session 401 and fresh hosted login.
-Codex inspected source and previously ran a no-restore solution build successfully
-with zero warnings/errors; the fourteen-test rerun is owner-reported.
+AUTH-002 server-side session checkpoint (2026-12-06): current inventory is twenty-six
+backend cases; owner reports the suite passed after preserving the OIDC issuer claim.
+Coverage includes the prior API/persistence/auth/CSRF checks, ten focused PostgreSQL
+ticket-store cases, copied-cookie rejection after logout, and a claim-mapping regression.
+Owner screenshot confirms real authenticated/verified-email JSON and reports logout
+success. Codex inspected source; no independent full-suite rerun is claimed.
 
-Published partial sign-in checkpoint de4fd95 passed both CI jobs in run
-46014714408. Logout source/tests are local and their new CI run remains pending.
-Server-side revocation, user/team authorization and real-write validation tests
-remain pending. Frontend source is unchanged; Playwright/device tests follow later.
+An earlier outage test incorrectly expected NpgsqlException directly; the provider
+wraps transient failures in InvalidOperationException. Its corrected assertion verifies
+the inner NpgsqlException. Fabricated principals also masked default OIDC iss deletion;
+claim-mapping regression coverage now preserves the validated issuer through cleanup.
+
+Published logout checkpoint 6420a1b passed both jobs in CI run 46020088001. New session
+source/tests/schema and owner SDK pin change are local; new CI verification is pending.
+Production key lifecycle, cleanup, account-wide revocation, team authorization and
+real-write validation remain pending. Frontend source is unchanged.
 The setup walkthroughs below are historical reference. Do not regenerate working
 tests from them. UnitTest1.cs currently contains the valid WeatherForecastTests class.
 ## Frontend baseline — owner walkthrough
@@ -236,3 +240,9 @@ OBS-001 checkpoint faddf7d passed both jobs in CI run 41898883349: one frontend
 test and six backend tests, zero failed/skipped, zero backend warnings/errors.
 Earlier pending-OBS-CI notes above are historical. Runtime telemetry manual
 checks remain owner-reported rather than independently executed by Codex.
+
+## Planned AUTH-002 ticket-store tests (2026-11-29)
+Owner walkthrough creates TicketStoreDatabaseFixture.cs and PostgresTicketStoreTests.cs. Tests use PostgreSQL 18.6, a per-test manual clock and ephemeral encryption keys. Ten new cases target recovery/revocation/expiry/renewal/identity/encryption/database failure/invalid expiry; twenty-four total backend cases are expected after these edits. No new result is claimed. This test-only ephemeral key setup must not become the production key configuration; cloud key persistence/protection/sharing remains a hosting/IaC requirement. Store activation and copied-cookie HTTP replay tests follow.
+
+## Session-store activation checkpoint (2026-12-06)
+Owner reports twenty-four tests pass after asserting the EF/Npgsql transient-failure wrapper and inner provider exception. Pending walkthrough updates LogoutTests to use disposable PostgreSQL and cookie SignInAsync, then adds an HTTP copied-cookie replay-after-logout case. Expected total twenty-five; no new result claimed. Other anonymous endpoint tests retain their fake database setting because they do not retrieve authenticated tickets. No production login backdoor or raw cookie values are exposed by test helpers.

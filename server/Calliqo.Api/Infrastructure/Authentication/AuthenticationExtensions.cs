@@ -73,7 +73,8 @@ public static class AuthenticationExtensions
                 options.SaveTokens = false;
                 options.UseTokenLifetime = false;
                 options.MapInboundClaims = false;
-
+                options.ClaimActions.Remove("iss");
+                
                 options.Scope.Clear();
                 options.Scope.Add("openid");
                 options.Scope.Add("profile");
@@ -107,6 +108,17 @@ public static class AuthenticationExtensions
             options.FormFieldName = "__RequestVerificationToken";
             options.HeaderName = "X-CSRF-TOKEN";
         });
+
+        services.AddSingleton<TimeProvider>(TimeProvider.System);
+        services.AddSingleton<ITicketStore, PostgresTicketStore>();
+
+        services
+            .AddOptions<CookieAuthenticationOptions>(
+                CookieAuthenticationDefaults.AuthenticationScheme)
+            .Configure<ITicketStore>((options, store) =>
+            {
+                options.SessionStore = store;
+            });
 
         return services;
     }

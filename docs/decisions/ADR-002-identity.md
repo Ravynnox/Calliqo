@@ -5,9 +5,10 @@
 - Status: Accepted by owner on 2026-11-06; published in 217b049 (verified 2026-11-06).
 - At decision acceptance, no auth implementation or provider tenant existed.
 - AUTH-002 now has a development tenant and local OIDC/cookie sign-in/session code;
-  CSRF-protected logout is also local. Owner reports fourteen passing tests and
-  real signup/sign-in/email verification/logout. Server-side session revocation
-  and app-owned authorization remain pending.
+  CSRF-protected logout and PostgreSQL ticket storage/revocation are also local.
+  Owner reports passing tests (twenty-six-case inventory) and real signup/sign-in/
+  email verification/logout. Account-wide revocation, cleanup, production key
+  lifecycle and app-owned authorization remain pending.
 
 ## Owner-confirmed requirements
 - Minimize account-management operations using a managed sign-in provider.

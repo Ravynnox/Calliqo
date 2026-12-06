@@ -3,22 +3,38 @@ using System.Security.Claims;
 using System.Xml.Linq;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Mvc.Testing.Handlers;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using Xunit;
 
 namespace Calliqo.IntegrationTests;
 
-public sealed class LogoutTests : IClassFixture<CalliqoApiFactory>
+public sealed class LogoutTests :
+    IClassFixture<TicketStoreDatabaseFixture>,
+    IDisposable
 {
     private static readonly Uri BaseAddress = new("https://localhost");
-    private readonly CalliqoApiFactory _factory;
 
-    public LogoutTests(CalliqoApiFactory factory)
+    private readonly CalliqoApiFactory _rootFactory = new();
+    private readonly WebApplicationFactory<Program> _factory;
+
+    public LogoutTests(TicketStoreDatabaseFixture fixture)
     {
-        _factory = factory;
+        _factory = _rootFactory.WithWebHostBuilder(builder =>
+            builder.ConfigureAppConfiguration((_, configuration) =>
+            {
+                configuration.AddInMemoryCollection(
+                    new Dictionary<string, string?>
+                    {
+                        ["ConnectionStrings:Calliqo"] =
+                            fixture.ConnectionString
+                    });
+            }));
     }
 
     [Fact]
@@ -35,7 +51,7 @@ public sealed class LogoutTests : IClassFixture<CalliqoApiFactory>
     [Fact]
     public async Task Confirmation_DoesNotSignOut()
     {
-        using var client = CreateSignedInClient();
+        using var client = await CreateSignedInClientAsync();
 
         await ReadRequestToken(client);
 
@@ -49,9 +65,8 @@ public sealed class LogoutTests : IClassFixture<CalliqoApiFactory>
     [InlineData("invalid-token")]
     public async Task Logout_WithoutValidToken_PreservesSession(string? token)
     {
-        using var client = CreateSignedInClient();
+        using var client = await CreateSignedInClientAsync();
 
-        // Establish an antiforgery cookie before testing the request token.
         await ReadRequestToken(client);
 
         using var content = token is null ? null : CreateForm(token);
@@ -71,8 +86,8 @@ public sealed class LogoutTests : IClassFixture<CalliqoApiFactory>
     [Fact]
     public async Task Logout_WithAnotherBrowsersToken_PreservesSession()
     {
-        using var firstBrowser = CreateSignedInClient();
-        using var secondBrowser = CreateSignedInClient();
+        using var firstBrowser = await CreateSignedInClientAsync();
+        using var secondBrowser = await CreateSignedInClientAsync();
 
         var firstToken = await ReadRequestToken(firstBrowser);
         await ReadRequestToken(secondBrowser);
@@ -93,7 +108,7 @@ public sealed class LogoutTests : IClassFixture<CalliqoApiFactory>
     [Fact]
     public async Task Logout_WithValidToken_ClearsCookieAndRedirectsToProvider()
     {
-        using var client = CreateSignedInClient();
+        using var client = await CreateSignedInClientAsync();
 
         var token = await ReadRequestToken(client);
 
@@ -125,22 +140,68 @@ public sealed class LogoutTests : IClassFixture<CalliqoApiFactory>
         Assert.Equal(HttpStatusCode.Unauthorized, session.StatusCode);
     }
 
-    private HttpClient CreateSignedInClient()
+    [Fact]
+    public async Task CopiedCookie_IsRejectedAfterOriginalBrowserLogsOut()
     {
-        var cookies = new CookieContainer();
+        var originalCookies = new CookieContainer();
+
+        using var originalBrowser =
+            await CreateSignedInClientAsync(originalCookies);
+
+        // Copy the session cookie before obtaining an antiforgery token.
+        var copiedCookies = new CookieContainer();
+        copiedCookies.SetCookies(
+            BaseAddress,
+            originalCookies.GetCookieHeader(BaseAddress));
+
+        using var copiedBrowser = _factory.CreateDefaultClient(
+            BaseAddress,
+            new CookieContainerHandler(copiedCookies));
+
+        using (var beforeLogout = await copiedBrowser.GetAsync(
+            "/api/v1/auth/session"))
+        {
+            Assert.Equal(HttpStatusCode.OK, beforeLogout.StatusCode);
+        }
+
+        var token = await ReadRequestToken(originalBrowser);
+
+        using var content = CreateForm(token);
+        using var logout = await originalBrowser.PostAsync(
+            "/auth/logout", content);
+
+        Assert.Equal(HttpStatusCode.Redirect, logout.StatusCode);
+
+        using var afterLogout = await copiedBrowser.GetAsync(
+            "/api/v1/auth/session");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, afterLogout.StatusCode);
+    }
+
+    private async Task<HttpClient> CreateSignedInClientAsync(
+        CookieContainer? cookies = null)
+    {
+        cookies ??= new CookieContainer();
 
         var client = _factory.CreateDefaultClient(
             BaseAddress,
             new CookieContainerHandler(cookies));
 
-        var scheme = CookieAuthenticationDefaults.AuthenticationScheme;
+        await using var scope = _factory.Services.CreateAsyncScope();
 
-        var options = _factory.Services
-            .GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()
-            .Get(scheme);
+        var context = new DefaultHttpContext
+        {
+            RequestServices = scope.ServiceProvider
+        };
+
+        context.Request.Scheme = "https";
+        context.Request.Host = new HostString("localhost");
+
+        var scheme = CookieAuthenticationDefaults.AuthenticationScheme;
 
         var identity = new ClaimsIdentity(
             [
+                new Claim("iss", "https://identity.example.test/"),
                 new Claim("sub", "test-coach"),
                 new Claim("name", "Test Coach"),
                 new Claim("sid", "test-auth0-session")
@@ -149,27 +210,25 @@ public sealed class LogoutTests : IClassFixture<CalliqoApiFactory>
             "name",
             "roles");
 
-        var now = DateTimeOffset.UtcNow;
-
-        var ticket = new AuthenticationTicket(
+        await context.SignInAsync(
+            scheme,
             new ClaimsPrincipal(identity),
             new AuthenticationProperties
             {
-                IssuedUtc = now,
-                ExpiresUtc = now.AddMinutes(5)
-            },
-            scheme);
-
-        cookies.Add(
-            BaseAddress,
-            new Cookie(
-                options.Cookie.Name!,
-                options.TicketDataFormat.Protect(ticket),
-                "/")
-            {
-                Secure = true,
-                HttpOnly = true
+                IsPersistent = false,
+                AllowRefresh = false,
+                ExpiresUtc = DateTimeOffset.UtcNow.AddMinutes(5)
             });
+
+        Assert.True(context.Response.Headers.ContainsKey("Set-Cookie"));
+
+        foreach (var header in context.Response.Headers.SetCookie)
+        {
+            if (header is not null)
+            {
+                cookies.SetCookies(BaseAddress, header);
+            }
+        }
 
         return client;
     }
@@ -196,4 +255,6 @@ public sealed class LogoutTests : IClassFixture<CalliqoApiFactory>
         {
             ["__RequestVerificationToken"] = token
         });
+
+    public void Dispose() => _rootFactory.Dispose();
 }

@@ -46,7 +46,7 @@ Reference: https://github.com/advisories/GHSA-g3hv-75wg-m249
 - [Accepted decision](decisions/ADR-002-identity.md) compares alternatives and
   records recovery, invitations, future MFA, privacy, cost and production gates.
 - AUTH-002 initial backend sign-in/session implementation is local; owner reports
-  fourteen passing tests and verified signup/sign-in/email verification/logout.
-  Development tenant created; server-side session revocation and team authorization
-  remain pending.
+  passing tests (twenty-six-case inventory) and verified signup/sign-in/email
+  verification/logout. PostgreSQL ticket storage and logout revocation are local;
+  account-wide revocation, cleanup and team authorization remain pending.
   No paid subscription authorized or claimed.

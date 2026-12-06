@@ -60,7 +60,7 @@ retry after pending-restart guidance. Keep Smart App Control On; Off advice was
 withdrawn after owner observed a reinstall warning. Exact cause unproven. Docker
 availability initially blocked two tests; owner reports full eight-test rerun passed.
 
-## Logout checkpoint — owner-verified, publication pending
+## Logout checkpoint — published and CI verified
 - Source inspection confirms GET confirmation and POST logout, secure antiforgery
   cookie, explicit validation and Auth0 client_id/sid logout hint with SaveTokens false.
 - Prior Codex no-restore solution build passed with zero warnings/errors; owner
@@ -68,5 +68,28 @@ availability initially blocked two tests; owner reports full eight-test rerun pa
 - Owner reports real provider logout returns the completion message, protected
   session returns 401, and subsequent login shows the Auth0 login page.
 - No copied-cookie/server-side revocation is implemented or verified.
-- Next: publish a partial logout/CSRF checkpoint referencing #10, verify CI, then
-  continue session revocation. Keep this issue open; broader criteria remain pending.
+- Logout/CSRF published in 6420a1be2b8392d6be0c8493830df3b8fd12f6a4; local HEAD
+  and live GitHub main matched. CI run 46020088001 passed both jobs, verified by API.
+- Next: server-side session revocation. Keep this issue open; broader criteria pending.
+
+## Durable session checkpoint — local verification, publication pending
+- Migration 20261127150833_AddAuthenticationSessions creates the identity session table;
+  prior supplied output confirms successful local application and baseline tests.
+- PostgresTicketStore and cookie SessionStore registration are present. Key hashing,
+  protected tickets, expiry/renewal limits, account identity binding and deletion are
+  exercised by focused PostgreSQL tests. No in-memory identity fallback is configured.
+- Logout tests now issue cookies through the framework and use real PostgreSQL. A
+  copied-cookie test verifies 200 before logout and 401 for the same copy afterward.
+- OIDC issuer deletion caused a live callback failure; ClaimActions.Remove(iss) now
+  preserves the validated issuer, with a mapping regression test. No issuer fallback
+  or validation bypass was introduced.
+- Current inventory: twenty-six test cases; owner reports tests passed. Screenshot
+  shows authenticated true/emailVerified true; owner confirms successful logout.
+  Codex inspected source but did not rerun the full suite or observe the live callback.
+- Next: owner publishes a partial checkpoint referencing #10 and verifies new CI.
+  Includes an explicit owner SDK change: global.json 10.0.400/latestFeature;
+  local dotnet --version selects 10.0.404.
+- Remaining: expired-session cleanup, account-wide revocation/disabled-account behavior,
+  durable production key configuration, internal users, organizations/teams,
+  memberships/permissions, entitlements, browser workflows and real-write validation.
+- Keep AUTH-002 open; no production readiness or full task completion is claimed.
