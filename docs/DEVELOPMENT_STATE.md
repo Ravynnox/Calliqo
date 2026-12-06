@@ -126,7 +126,7 @@ superseded by the owner-reported successful eight-test rerun.
 - AUTH-002 remains open/In Progress. Persisted app users, team authorization,
   entitlements, browser workflow and real-write validation also remain pending.
 
-## Server-side session checkpoint — local verification 2026-12-06
+## Server-side session checkpoint — published and CI verified 2026-12-06
 - AuthenticationSession, DbContext mapping and migration
   20261127150833_AddAuthenticationSessions are present. Prior owner-supplied output
   confirms the migration applied and fourteen baseline tests passed.
@@ -145,13 +145,34 @@ superseded by the owner-reported successful eight-test rerun.
 - Current test inventory is twenty-six cases. Owner reports tests passed after the fix;
   screenshot confirms authenticated true/emailVerified true, and owner reports successful
   logout. Codex did not rerun this suite or inspect a live Auth0 callback.
-- Source/schema/test work is uncommitted. Next: owner reviews/publishes the session-store
-  checkpoint referencing #10, then verify CI. Cleanup and account-wide revocation,
+- Owner published session-store checkpoint ee88df457ea64eca3cc1f390a94a0b03f716e067.
+  Local HEAD and live GitHub main matched; working tree was clean before these notes.
+  CI run 47649947124 passed both jobs, including SDK setup/build/backend testing.
+  Next: expired-session cleanup within AUTH-002. Account-wide revocation,
   internal users, teams/permissions, entitlements and real-write validation remain pending.
 - Owner changed global.json to SDK 10.0.400 with latestFeature; read-only dotnet --version
-  selected 10.0.404. This SDK change must be explicit in owner staging/review and new CI.
+  selected 10.0.404. SDK change is included in ee88df4; CI SDK setup passed.
   No SDK/config/source changes were made by Codex.
 - Production Data Protection key persistence/protection/sharing remains a cloud/IaC gate.
   AUTH-002 remains open/In Progress; the current checkpoint does not complete it.
 
 Pre-commit formatting check found trailing spaces on the blank line after ClaimActions.Remove(iss) in AuthenticationExtensions.cs (line 77 at review). Owner must clear that whitespace and rerun staged diff check. Codex left source unchanged. Owner staging walkthrough explicitly includes existing global.json SDK change together with session source/tests/migration and documentation; new CI verification remains pending.
+
+Post-publication review: git show --check HEAD still finds trailing spaces on blank line 77 of AuthenticationExtensions.cs. Cosmetic only; owner can clear them in the next normal code checkpoint without rewriting published history. No source changes made by Codex. Completion notes can accompany the next meaningful commit; no status-only commit required. AUTH-002 remains open/In Progress.
+
+## Expired-session cleanup checkpoint (2026-12-06)
+Owner reports all 31 backend tests pass and the scheduled cleanup success log
+appeared during the HTTPS API runtime check. Read-only inspection confirms the
+cleanup method, five-minute hosted worker (500 rows per pass), shared concrete/
+interface store registrations, test-host worker removal and cleanup test cases.
+Codex did not rerun tests or independently observe the scheduled tick. Failure/
+retry behavior is present in source but has not been manually exercised.
+git diff --check passed with line-ending warnings only. The earlier trailing
+spaces in AuthenticationExtensions.cs have been removed by the owner.
+Cleanup source and accompanying documentation remain uncommitted. No migration
+or package change was needed. Existing OTLP log filtering exports request summaries
+only; cleanup console messages are not verified Grafana exports.
+Next: owner reviews/stages the nine changed/new files, checks the staged diff,
+commits with an AUTH-002/#10 reference, pushes and verifies the new CI run.
+AUTH-002 remains open; account-wide revocation, disabled-account behavior,
+production key configuration and broader user/team work remain pending.

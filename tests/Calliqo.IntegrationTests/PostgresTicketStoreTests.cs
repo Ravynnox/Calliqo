@@ -84,7 +84,7 @@ public sealed class PostgresTicketStoreTests :
 
         Assert.Null(await _store.RetrieveAsync(key));
 
-        // This new ticket has a future expiry, but must not revive the session.
+        // A new ticket must not revive an expired session.
         await _store.RenewAsync(key, CreateTicket());
 
         Assert.Null(await _store.RetrieveAsync(key));
@@ -213,6 +213,107 @@ public sealed class PostgresTicketStoreTests :
 
         await Assert.ThrowsAsync<InvalidOperationException>(
             () => _store.StoreAsync(ticket));
+    }
+
+    [Fact]
+    public async Task Cleanup_DeletesOnlyExpiredSessions()
+    {
+        await ClearTestSessionsAsync();
+
+        var expiredTicket = CreateTicket();
+        expiredTicket.Properties.ExpiresUtc =
+            _clock.GetUtcNow().AddMinutes(1);
+
+        var expiredKey = await _store.StoreAsync(expiredTicket);
+
+        _clock.Advance(TimeSpan.FromMinutes(1));
+
+        var activeKey = await _store.StoreAsync(CreateTicket());
+
+        var deleted = await _store.DeleteExpiredAsync();
+
+        Assert.Equal(1, deleted);
+        Assert.Null(await _store.RetrieveAsync(expiredKey));
+        Assert.NotNull(await _store.RetrieveAsync(activeKey));
+
+        await using var scope = _services.CreateAsyncScope();
+
+        var database = scope.ServiceProvider
+            .GetRequiredService<CalliqoDbContext>();
+
+        var remaining = await database.AuthenticationSessions
+            .AsNoTracking()
+            .SingleAsync();
+
+        Assert.Equal(HashKey(activeKey), remaining.SessionKeyHash);
+        Assert.Equal(0, await _store.DeleteExpiredAsync());
+    }
+
+    [Fact]
+    public async Task Cleanup_LimitsEachBatch()
+    {
+        await ClearTestSessionsAsync();
+
+        for (var index = 0; index < 3; index++)
+        {
+            var ticket = CreateTicket();
+            ticket.Properties.ExpiresUtc =
+                _clock.GetUtcNow().AddMinutes(1);
+
+            await _store.StoreAsync(ticket);
+        }
+
+        _clock.Advance(TimeSpan.FromMinutes(1));
+
+        var activeKey = await _store.StoreAsync(CreateTicket());
+
+        Assert.Equal(
+            2,
+            await _store.DeleteExpiredAsync(batchSize: 2));
+
+        await using (var scope = _services.CreateAsyncScope())
+        {
+            var database = scope.ServiceProvider
+                .GetRequiredService<CalliqoDbContext>();
+
+            var now = _clock.GetUtcNow();
+
+            var remainingExpired = await database.AuthenticationSessions
+                .CountAsync(entry => entry.ExpiresAtUtc <= now);
+
+            Assert.Equal(1, remainingExpired);
+        }
+
+        Assert.Equal(
+            1,
+            await _store.DeleteExpiredAsync(batchSize: 2));
+
+        Assert.Equal(
+            0,
+            await _store.DeleteExpiredAsync(batchSize: 2));
+
+        Assert.NotNull(await _store.RetrieveAsync(activeKey));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(1001)]
+    public async Task Cleanup_RejectsInvalidBatchSize(int batchSize)
+    {
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
+            () => _store.DeleteExpiredAsync(batchSize));
+    }
+
+    private async Task ClearTestSessionsAsync()
+    {
+        // This class uses a disposable PostgreSQL test container.
+        await using var scope = _services.CreateAsyncScope();
+
+        var database = scope.ServiceProvider
+            .GetRequiredService<CalliqoDbContext>();
+
+        await database.AuthenticationSessions.ExecuteDeleteAsync();
     }
 
     private PostgresTicketStore CreateStore(

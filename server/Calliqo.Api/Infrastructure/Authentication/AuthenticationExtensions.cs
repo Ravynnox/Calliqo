@@ -74,7 +74,7 @@ public static class AuthenticationExtensions
                 options.UseTokenLifetime = false;
                 options.MapInboundClaims = false;
                 options.ClaimActions.Remove("iss");
-                
+
                 options.Scope.Clear();
                 options.Scope.Add("openid");
                 options.Scope.Add("profile");
@@ -110,7 +110,13 @@ public static class AuthenticationExtensions
         });
 
         services.AddSingleton<TimeProvider>(TimeProvider.System);
-        services.AddSingleton<ITicketStore, PostgresTicketStore>();
+
+        services.AddSingleton<PostgresTicketStore>();
+
+        services.AddSingleton<ITicketStore>(provider =>
+            provider.GetRequiredService<PostgresTicketStore>());
+
+        services.AddHostedService<AuthenticationSessionCleanupService>();
 
         services
             .AddOptions<CookieAuthenticationOptions>(

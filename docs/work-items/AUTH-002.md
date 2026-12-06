@@ -72,7 +72,7 @@ availability initially blocked two tests; owner reports full eight-test rerun pa
   and live GitHub main matched. CI run 46020088001 passed both jobs, verified by API.
 - Next: server-side session revocation. Keep this issue open; broader criteria pending.
 
-## Durable session checkpoint — local verification, publication pending
+## Durable session checkpoint — published and CI verified
 - Migration 20261127150833_AddAuthenticationSessions creates the identity session table;
   prior supplied output confirms successful local application and baseline tests.
 - PostgresTicketStore and cookie SessionStore registration are present. Key hashing,
@@ -86,10 +86,19 @@ availability initially blocked two tests; owner reports full eight-test rerun pa
 - Current inventory: twenty-six test cases; owner reports tests passed. Screenshot
   shows authenticated true/emailVerified true; owner confirms successful logout.
   Codex inspected source but did not rerun the full suite or observe the live callback.
-- Next: owner publishes a partial checkpoint referencing #10 and verifies new CI.
-  Includes an explicit owner SDK change: global.json 10.0.400/latestFeature;
-  local dotnet --version selects 10.0.404.
+- Published ee88df457ea64eca3cc1f390a94a0b03f716e067; local HEAD/live GitHub main
+  matched. CI run 47649947124 passed both frontend/backend jobs, including SDK setup.
+  Includes owner SDK change 10.0.400/latestFeature; local selection was 10.0.404.
+- Next: expired-session cleanup. A cosmetic trailing-space blank line remains in
+  AuthenticationExtensions.cs for the next ordinary checkpoint; no history rewrite.
 - Remaining: expired-session cleanup, account-wide revocation/disabled-account behavior,
   durable production key configuration, internal users, organizations/teams,
   memberships/permissions, entitlements, browser workflows and real-write validation.
 - Keep AUTH-002 open; no production readiness or full task completion is claimed.
+
+## Expired-session cleanup checkpoint (2026-12-06)
+Cleanup method, five-minute hosted worker, DI wiring and test-host exclusion are
+present. Owner reports all 31 backend tests pass; Codex did not rerun them.
+Owner confirmed the scheduled cleanup success log appeared. Manual worker failure/
+retry behavior remains unverified. Owner commit/push and new CI remain pending.
+Keep issue open; this does not complete broader AUTH-002 acceptance.

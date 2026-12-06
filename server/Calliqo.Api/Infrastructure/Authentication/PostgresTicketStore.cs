@@ -226,6 +226,44 @@ public sealed class PostgresTicketStore : ITicketStore
             .CreateProtector(keyHash)
             .Protect(TicketSerializer.Default.Serialize(ticket));
 
+    public async Task<int> DeleteExpiredAsync(
+    int batchSize = 500,
+    CancellationToken cancellationToken = default)
+    {
+        if (batchSize is < 1 or > 1000)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(batchSize),
+                "Batch size must be between 1 and 1000.");
+        }
+
+        var now = _timeProvider.GetUtcNow();
+
+        await using var scope = _scopeFactory.CreateAsyncScope();
+
+        var database = scope.ServiceProvider
+            .GetRequiredService<CalliqoDbContext>();
+
+        var expiredKeys = await database.AuthenticationSessions
+            .Where(entry => entry.ExpiresAtUtc <= now)
+            .OrderBy(entry => entry.ExpiresAtUtc)
+            .ThenBy(entry => entry.SessionKeyHash)
+            .Select(entry => entry.SessionKeyHash)
+            .Take(batchSize)
+            .ToListAsync(cancellationToken);
+
+        if (expiredKeys.Count == 0)
+        {
+            return 0;
+        }
+
+        return await database.AuthenticationSessions
+            .Where(entry =>
+                expiredKeys.Contains(entry.SessionKeyHash)
+                && entry.ExpiresAtUtc <= now)
+            .ExecuteDeleteAsync(cancellationToken);
+    }
+
     private static string HashKey(string key)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(key);

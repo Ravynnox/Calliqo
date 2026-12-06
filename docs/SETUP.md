@@ -8,8 +8,8 @@
 
 
 > SDK review 2026-12-06: owner changed global.json to version 10.0.400 with
-> rollForward latestFeature; local dotnet --version selects 10.0.404. This change
-> is pending owner publication and new CI verification. Earlier 10.0.201/latestPatch
+> rollForward latestFeature; local dotnet --version selects 10.0.404. Published in
+> ee88df4; CI run 47649947124 passed SDK setup and both jobs. Earlier 10.0.201/latestPatch
 > instructions below describe historical checkpoints, not the current local pin.
 > Codex did not edit global.json or install an SDK.
 

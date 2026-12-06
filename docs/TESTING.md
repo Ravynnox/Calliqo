@@ -13,8 +13,10 @@ wraps transient failures in InvalidOperationException. Its corrected assertion v
 the inner NpgsqlException. Fabricated principals also masked default OIDC iss deletion;
 claim-mapping regression coverage now preserves the validated issuer through cleanup.
 
-Published logout checkpoint 6420a1b passed both jobs in CI run 46020088001. New session
-source/tests/schema and owner SDK pin change are local; new CI verification is pending.
+Published logout checkpoint 6420a1b passed both jobs in CI run 46020088001.
+Session-store checkpoint ee88df4 passed both jobs in run 47649947124, including SDK
+setup, backend build and test steps, verified by remote API. Local twenty-six-case
+pass is owner-reported; remote logs were not separately inspected for case counts.
 Production key lifecycle, cleanup, account-wide revocation, team authorization and
 real-write validation remain pending. Frontend source is unchanged.
 The setup walkthroughs below are historical reference. Do not regenerate working
@@ -246,3 +248,12 @@ Owner walkthrough creates TicketStoreDatabaseFixture.cs and PostgresTicketStoreT
 
 ## Session-store activation checkpoint (2026-12-06)
 Owner reports twenty-four tests pass after asserting the EF/Npgsql transient-failure wrapper and inner provider exception. Pending walkthrough updates LogoutTests to use disposable PostgreSQL and cookie SignInAsync, then adds an HTTP copied-cookie replay-after-logout case. Expected total twenty-five; no new result claimed. Other anonymous endpoint tests retain their fake database setting because they do not retrieve authenticated tickets. No production login backdoor or raw cookie values are exposed by test helpers.
+
+## Expired-session cleanup verification (2026-12-06)
+Owner reports 31 backend cases passing after adding five cleanup cases. Coverage
+includes physical deletion at expiration, active-session preservation, bounded
+batches and invalid batch sizes. Read-only inspection confirms the test additions
+and explicit cleanup-worker removal from the API test host. Codex did not rerun
+the suite. Owner subsequently confirmed the scheduled cleanup success log appeared
+during the API runtime check. Codex did not independently observe it; worker failure/
+retry behavior has not been manually verified. Publication and new CI remain pending.
