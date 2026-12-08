@@ -10,7 +10,8 @@ using Microsoft.AspNetCore.Mvc.Testing.Handlers;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit;
+using Calliqo.Api.Infrastructure.Authentication;
+using Calliqo.Api.Modules.Identity.Application;
 
 namespace Calliqo.IntegrationTests;
 
@@ -209,6 +210,18 @@ public sealed class LogoutTests :
             scheme,
             "name",
             "roles");
+
+        var provisioner = scope.ServiceProvider
+            .GetRequiredService<ApplicationUserProvisioner>();
+
+        var user = await provisioner.GetOrCreateAsync(
+            new ClaimsPrincipal(identity));
+
+        identity.AddClaim(new Claim(
+            CalliqoClaimTypes.UserId,
+            user.Id.ToString("D"),
+            ClaimValueTypes.String,
+            "Calliqo"));
 
         await context.SignInAsync(
             scheme,

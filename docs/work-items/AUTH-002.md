@@ -119,5 +119,13 @@ keep AUTH-002 open and hold publication until the sign-in checkpoint is verified
 ## User provisioning checkpoint (2026-12-08)
 Owner reports 42 tests pass. Provisioner, validated-ticket hook, internal-ID claim
 and session output are present; preceding missing-constant/capitalization blocker
-is resolved in inspected source. Owner verified a real Auth0 round trip with stable userId across logout/re-login. Migration history was not independently inspected. Whitespace cleanup, owner publication and CI remain pending. Existing
+is resolved in inspected source. Owner verified a real Auth0 round trip with stable userId across logout/re-login. Migration history was not independently inspected. Published eea0f23; CI run 48087078843 passed both jobs, verified by API. Cosmetic source whitespace can be cleared in the next ordinary checkpoint. Existing
 cookie enforcement and account-wide revocation follow; keep this issue open.
+## Existing-session enforcement checkpoint (2026-12-08)
+Validator, cookie registration and logout-test identity updates are present. Source
+inventory is 52 cases; owner reports all provided automated/manual checks work.
+Codex inspected code without rerunning tests or independently observing browser
+behavior. Account-disabled 401, new-login 403 and re-enable/fresh-login recovery
+are owner-confirmed. Diff check passed. Owner commit/push and new CI remain pending.
+The hook removes encountered rejected sessions; permanent account-wide revocation
+of unpresented sessions follows. No migration/package change. Keep issue open.

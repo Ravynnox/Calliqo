@@ -267,4 +267,11 @@ and missing issuer/subject. Expected future total: 42; no such result claimed ye
 ## User provisioning tests (2026-12-08)
 Owner reports all 42 backend cases pass after restoring CalliqoClaimTypes and
 correcting UserId capitalization. Codex inspected wiring but did not rerun tests.
-Owner subsequently verified a real Auth0 sign-in and the same internal userId after logout/re-login. Browser verification is owner-reported; Codex did not independently observe it. Publication and CI remain pending.
+Owner subsequently verified a real Auth0 sign-in and the same internal userId after logout/re-login. Browser verification is owner-reported; Codex did not independently observe it. Published eea0f23; CI run 48087078843 passed both frontend/backend jobs, verified by remote API.
+## Existing-session validation checkpoint (2026-12-08)
+Owner reports all prescribed automated/manual checks work. Source inventory totals
+52 backend cases, including ten new HTTP cases. Codex inspected the validator,
+registration and test changes but did not rerun tests or receive raw output.
+Owner confirmation covers local disable/session 401, sign-in 403 and re-enable/
+fresh-login recovery. Test source covers copied-cookie rejection after the rejected
+session has been removed, even after re-enable. Publication and new CI remain pending.

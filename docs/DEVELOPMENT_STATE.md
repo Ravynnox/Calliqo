@@ -211,8 +211,34 @@ not inspected, while the successful provisioning round trip is owner-reported.
 This verifies the internal-user sign-in checkpoint locally. New sign-ins for disabled
 users are rejected by the callback; existing-cookie enforcement and account-wide
 revocation remain pending. No broader authorization or production readiness claimed.
-git diff --check still found spaces on blank line 131 of AuthenticationExtensions.cs.
-Owner should remove them, stage/review the 18 changed/new files, commit/push an
-AUTH-002 (#10) checkpoint, then verify CI. Code and Git remain owner-controlled.
+Provisioning published in eea0f23a68fe013080e148331b25c950ee3d82d5. Local HEAD,
+origin/main and live GitHub main matched; working tree was clean before these
+post-publication notes. CI run 48087078843 succeeded; frontend and backend jobs
+were verified separately through the remote API. The owner's earlier run list
+preceded the new run appearing. Published commit still contains a cosmetic
+trailing-space blank line 131 in AuthenticationExtensions.cs; fix it with the next
+ordinary source checkpoint without rewriting history. Code/Git remain owner-controlled.
+These completion notes can accompany the next meaningful commit; no status-only
+commit is required. No second-computer synchronization is claimed.
 AUTH-002 stays open/In Progress. Next guided checkpoint after publication: reject
 existing sessions for disabled/missing users and bind sessions to the internal ID.
+
+## Existing-session validation checkpoint: owner-verified (2026-12-08)
+Owner reports the provided automated and manual checks all work. Current source
+inventory is 52 backend cases: ten new HTTP validation cases plus the existing 42.
+No raw test output was supplied for this report; Codex did not rerun the suite or
+independently observe the browser. Owner confirmation covers disabled session 401,
+new-login 403, re-enable and successful fresh sign-in with the original user ID.
+Read-only inspection confirms OnValidatePrincipal wiring, exact internal ID/issuer/
+subject and enabled-user lookup, RejectPrincipal plus cookie-scheme sign-out, and
+updated logout test user provisioning. HTTP tests cover active/missing/disabled
+users, removal of the encountered session and copied-cookie rejection after
+re-enable, plus malformed/missing/duplicate/mismatched/untrusted internal claims.
+git diff --check passed with line-ending warnings only. New source is untracked
+and existing edits are uncommitted. No schema/package changes. Owner should review
+and stage the ten changed/new files, commit/push an AUTH-002 (#10) checkpoint and
+verify CI. These files include prior provisioning completion notes.
+This hook removes a rejected session when presented; permanent account-wide
+revocation of all sessions remains pending. Old tickets without an internal ID
+require fresh sign-in. No request-time user provisioning or cached account status.
+AUTH-002 remains open/In Progress. Next after publication: account-wide revocation.

@@ -32,6 +32,8 @@ public static class AuthenticationExtensions
 
                 options.ExpireTimeSpan = TimeSpan.FromHours(8);
                 options.SlidingExpiration = false;
+                options.Events.OnValidatePrincipal =
+                    ApplicationSessionValidation.ValidateAsync;
 
                 options.Events.OnRedirectToLogin = context =>
                 {
