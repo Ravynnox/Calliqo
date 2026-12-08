@@ -169,10 +169,50 @@ Codex did not rerun tests or independently observe the scheduled tick. Failure/
 retry behavior is present in source but has not been manually exercised.
 git diff --check passed with line-ending warnings only. The earlier trailing
 spaces in AuthenticationExtensions.cs have been removed by the owner.
-Cleanup source and accompanying documentation remain uncommitted. No migration
-or package change was needed. Existing OTLP log filtering exports request summaries
+Cleanup source and documentation were published in eba217d15c7b99fc5aacf0d47ce778852888d22b.
+Local HEAD and live GitHub main matched; the working tree was clean before these
+post-publication notes. CI run 47708029347 completed successfully; both backend and frontend jobs were verified by remote API read-back. No migration or
+package change was needed. Existing OTLP log filtering exports request summaries
 only; cleanup console messages are not verified Grafana exports.
-Next: owner reviews/stages the nine changed/new files, checks the staged diff,
-commits with an AUTH-002/#10 reference, pushes and verifies the new CI run.
+Cleanup checkpoint is published with successful CI. Owner approved the internal-user walkthrough on 2026-12-06. Start with the schema and database constraints, then wire validated sign-in and account/session enforcement. These post-publication notes can accompany the next meaningful commit; no status-only commit is required.
 AUTH-002 remains open; account-wide revocation, disabled-account behavior,
 production key configuration and broader user/team work remain pending.
+
+## Internal-user schema checkpoint (2026-12-06)
+Owner reports all 35 backend tests pass. Read-only inspection confirms ApplicationUser,
+identity.users mapping and migration 20261206221555_AddApplicationUsers. Migration Up
+creates only the five-column user table and unique issuer/subject index; Down drops
+only that table. Schema tests cover persistence, duplicate rejection and both identity
+boundaries. Codex did not rerun tests. Applying the migration to the development database
+has not been independently verified or explicitly confirmed by the latest test report.
+git diff --check passed with line-ending warnings only; schema and docs are uncommitted.
+Next owner walkthrough: parameterized conflict-safe provisioning, post-validation OIDC
+TicketReceived integration, server-assigned internal user claim, session response userId,
+and seven callback/database cases (42 total expected). New login attempts for disabled
+users are rejected; existing-cookie enforcement and account-wide revocation follow.
+No provisioning, callback integration or new result is claimed yet. Provider email does
+not merge identities; no password/profile/token storage is introduced. Existing cookies
+without the new user claim require a fresh sign-in for the manual userId verification.
+
+## Provisioning compile blocker (2026-12-08)
+Read-only inspection found CalliqoClaimTypes.cs missing and Program.cs referencing
+CalliqoClaimTypes.Userid instead of UserId. Owner guidance restores the shared
+constant class and corrects capitalization, then reruns the solution tests.
+The additional Claim constructor diagnostic may be cascading from the unresolved
+type. No code changes or new build/test result claimed; 42 cases remain expected.
+## User provisioning checkpoint: owner-verified (2026-12-08)
+Owner reports all 42 backend tests pass and verified the same non-null internal
+userId after real Auth0 logout and sign-in with the same account. Codex inspected
+the provisioner, validated-ticket hook, scoped registration, shared claim constant
+and session response; it did not rerun tests or independently observe the browser.
+The prior missing-constant/capitalization compile blocker is resolved. The additive
+user migration and tests are present; actual local migration-history output was
+not inspected, while the successful provisioning round trip is owner-reported.
+This verifies the internal-user sign-in checkpoint locally. New sign-ins for disabled
+users are rejected by the callback; existing-cookie enforcement and account-wide
+revocation remain pending. No broader authorization or production readiness claimed.
+git diff --check still found spaces on blank line 131 of AuthenticationExtensions.cs.
+Owner should remove them, stage/review the 18 changed/new files, commit/push an
+AUTH-002 (#10) checkpoint, then verify CI. Code and Git remain owner-controlled.
+AUTH-002 stays open/In Progress. Next guided checkpoint after publication: reject
+existing sessions for disabled/missing users and bind sessions to the internal ID.

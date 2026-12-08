@@ -256,4 +256,15 @@ batches and invalid batch sizes. Read-only inspection confirms the test addition
 and explicit cleanup-worker removal from the API test host. Codex did not rerun
 the suite. Owner subsequently confirmed the scheduled cleanup success log appeared
 during the API runtime check. Codex did not independently observe it; worker failure/
-retry behavior has not been manually verified. Publication and new CI remain pending.
+retry behavior has not been manually verified. Published eba217d; CI 47708029347 passed both backend/frontend jobs, verified by remote API.
+## Internal-user schema verification (2026-12-06)
+Owner reports all 35 backend tests pass after adding four identity.users cases.
+Codex inspected schema tests and migration but did not rerun them. Development
+migration application is separate from disposable-container migration coverage.
+Next callback/database tests are planned for repeated/concurrent sign-in, same-email
+identity separation, replacement of upstream internal-ID claims, disabled sign-in
+and missing issuer/subject. Expected future total: 42; no such result claimed yet.
+## User provisioning tests (2026-12-08)
+Owner reports all 42 backend cases pass after restoring CalliqoClaimTypes and
+correcting UserId capitalization. Codex inspected wiring but did not rerun tests.
+Owner subsequently verified a real Auth0 sign-in and the same internal userId after logout/re-login. Browser verification is owner-reported; Codex did not independently observe it. Publication and CI remain pending.

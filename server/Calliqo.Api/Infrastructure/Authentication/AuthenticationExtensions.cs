@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+using Calliqo.Api.Modules.Identity.Application;
 
 namespace Calliqo.Api.Infrastructure.Authentication;
 
@@ -81,6 +82,8 @@ public static class AuthenticationExtensions
                 options.Scope.Add("email");
 
                 options.TokenValidationParameters.NameClaimType = "name";
+                options.Events.OnTicketReceived =
+                    ApplicationUserSignIn.HandleAsync;
                 options.Events.OnRedirectToIdentityProviderForSignOut = context =>
                 {
                     context.ProtocolMessage.ClientId = context.Options.ClientId;
@@ -125,6 +128,8 @@ public static class AuthenticationExtensions
             {
                 options.SessionStore = store;
             });
+            
+        services.AddScoped<ApplicationUserProvisioner>();
 
         return services;
     }

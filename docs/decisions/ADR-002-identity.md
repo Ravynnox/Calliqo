@@ -6,8 +6,8 @@
 - At decision acceptance, no auth implementation or provider tenant existed.
 - AUTH-002 now has a development tenant and local OIDC/cookie sign-in/session code;
   CSRF-protected logout and PostgreSQL ticket storage/revocation are also local.
-  Owner reports passing tests (twenty-six-case inventory) and real signup/sign-in/
-  email verification/logout. Account-wide revocation, cleanup, production key
+  Owner reports passing tests (42-case inventory) and real signup/sign-in/
+  email verification/logout and stable internal user IDs across repeated sign-in. User provisioning is locally implemented and owner-verified, pending publication/CI. Existing-session disabled enforcement remains pending. Cleanup is published in eba217d with successful CI and an owner-reported scheduled runtime log. Account-wide revocation, production key
   lifecycle and app-owned authorization remain pending.
 
 ## Owner-confirmed requirements

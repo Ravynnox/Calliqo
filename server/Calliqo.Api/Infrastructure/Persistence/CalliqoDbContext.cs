@@ -1,6 +1,7 @@
 using Calliqo.Api.Infrastructure.Authentication;
-using Microsoft.EntityFrameworkCore;
 
+using Microsoft.EntityFrameworkCore;
+using Calliqo.Api.Modules.Identity.Domain;
 namespace Calliqo.Api.Infrastructure.Persistence;
 
 public sealed class CalliqoDbContext : DbContext
@@ -15,6 +16,9 @@ public sealed class CalliqoDbContext : DbContext
 
     public DbSet<AuthenticationSession> AuthenticationSessions =>
         Set<AuthenticationSession>();
+
+    public DbSet<ApplicationUser> Users =>
+        Set<ApplicationUser>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -70,5 +74,37 @@ public sealed class CalliqoDbContext : DbContext
 
         session.HasIndex(x => x.ExpiresAtUtc);
         session.HasIndex(x => new { x.Issuer, x.Subject });
+
+        var user = modelBuilder.Entity<ApplicationUser>();
+
+        user.ToTable("users", "identity");
+
+        user.HasKey(x => x.Id);
+
+        user.Property(x => x.Id)
+            .HasColumnName("id")
+            .ValueGeneratedNever();
+
+        user.Property(x => x.Issuer)
+            .HasColumnName("issuer")
+            .HasMaxLength(512)
+            .IsRequired();
+
+        user.Property(x => x.Subject)
+            .HasColumnName("subject")
+            .HasMaxLength(255)
+            .IsRequired();
+
+        user.Property(x => x.CreatedAtUtc)
+            .HasColumnName("created_at_utc")
+            .HasColumnType("timestamp with time zone");
+
+        user.Property(x => x.IsDisabled)
+            .HasColumnName("is_disabled")
+            .HasDefaultValue(false);
+
+        user.HasIndex(x => new { x.Issuer, x.Subject })
+            .IsUnique()
+            .HasDatabaseName("ux_users_issuer_subject");
     }
 }

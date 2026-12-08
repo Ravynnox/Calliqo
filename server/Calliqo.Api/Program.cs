@@ -79,7 +79,8 @@ api.MapGet("/auth/session", (HttpContext context) =>
     return Results.Ok(new
     {
         authenticated = true,
-        emailVerified
+        emailVerified,
+        userId = context.User.FindFirst(CalliqoClaimTypes.UserId)?.Value
     });
 })
 .RequireAuthorization()

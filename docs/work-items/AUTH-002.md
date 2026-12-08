@@ -100,5 +100,24 @@ availability initially blocked two tests; owner reports full eight-test rerun pa
 Cleanup method, five-minute hosted worker, DI wiring and test-host exclusion are
 present. Owner reports all 31 backend tests pass; Codex did not rerun them.
 Owner confirmed the scheduled cleanup success log appeared. Manual worker failure/
-retry behavior remains unverified. Owner commit/push and new CI remain pending.
+retry behavior remains unverified. Published eba217d; CI 47708029347 passed both backend/frontend jobs, verified by remote API.
 Keep issue open; this does not complete broader AUTH-002 acceptance.
+## Internal-user walkthrough approved (2026-12-06)
+Owner approved starting persisted internal users. First step plans identity.users
+with an internal UUID, unique issuer/subject mapping, creation time and disabled
+flag. Four database cases target persistence, duplicate identity rejection and
+independent issuer/subject boundaries (35 total backend cases expected). No schema
+or test result claimed yet. Sign-in provisioning, disabled-user enforcement and
+account-wide revocation follow; the first schema step alone does not enable them.
+## Internal-user schema evidence and provisioning plan (2026-12-06)
+Owner reports 35 backend cases passing. Model, mapping, additive user migration and
+four schema cases were inspected; development database migration application remains
+unconfirmed in the latest report. Next walkthrough covers validated-callback user
+provisioning, conflict handling, trusted internal IDs and seven new cases. Expected
+42 cases is a plan, not a result. Existing-session disabled checks/revocation follow;
+keep AUTH-002 open and hold publication until the sign-in checkpoint is verified.
+## User provisioning checkpoint (2026-12-08)
+Owner reports 42 tests pass. Provisioner, validated-ticket hook, internal-ID claim
+and session output are present; preceding missing-constant/capitalization blocker
+is resolved in inspected source. Owner verified a real Auth0 round trip with stable userId across logout/re-login. Migration history was not independently inspected. Whitespace cleanup, owner publication and CI remain pending. Existing
+cookie enforcement and account-wide revocation follow; keep this issue open.
