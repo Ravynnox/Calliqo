@@ -321,9 +321,115 @@ local cookie/current Auth0 sign-out and reuse of /auth/logged-out. Seven HTTP ca
 cover anonymous GET/POST, confirmation without mutation, missing/invalid/cross-browser
 CSRF and caller-only revocation with copied/independent cookies and forged targets.
 Codex did not rerun tests or independently observe the browser. git diff --check
-passed with line-ending warnings only. No migration/package change. Eight files
-are modified: logout source/tests and six documentation files. Owner should review,
-stage and commit/push an AUTH-002 (#10) checkpoint, then verify new CI.
+passed with line-ending warnings only. No migration/package change. Self-service
+logout-all and documentation are published in fba0b91037ac122eae9eadafc6cec0e204795b36.
+Local HEAD and live GitHub main matched; working tree was clean before these
+post-publication notes. CI run 49028048637 passed both frontend and backend jobs,
+verified by remote API read-back. These notes can accompany the next meaningful
+owner commit; no separate status-only commit required.
+Next proposed AUTH-002 checkpoint: organization/team data model and ownership,
+followed by authorized creation and real-write validation. Obtain owner approval
+before that walkthrough. Provider security-event integration remains an explicit
+outstanding security requirement to resolve before MVP acceptance.
 No all-device Auth0 SSO logout or provider security-event integration claimed.
 Keep AUTH-002 open; organization/team authorization and broader acceptance remain
 pending. Source and Git changes remain owner-controlled.
+
+## Organization/team onboarding walkthrough approved (2026-12-12)
+Owner approved continuing toward visible product functionality. Current React app
+is still the Vite starter; no organization/team module exists. Guided sequence:
+(1) organization/team/membership schema, (2) verified-coach creation and authorized
+listing endpoints with real validation/CSRF and ownership transaction, (3) React
+onboarding and team dashboard with necessary frontend dependencies/proxy integration.
+First schema step plans organization, organization membership, team and team membership
+records. Organization roles: Owner/Administrator/Member; team roles: Owner/Coach/Viewer.
+Roles are stored now; explicit permission behavior follows in server-side operations.
+Team memberships carry organization ID and composite foreign keys to both their team
+and organization membership, preventing cross-organization links. One user has one
+membership per organization/team; names are not globally unique. UUIDs are assigned
+by the application, delete behavior is restrictive, and timestamps use UTC.
+No implementation/migration/new test result is claimed. Existing 69 backend cases
+are the baseline for the schema step; endpoint and isolation tests must exercise
+new behavior before the onboarding checkpoint is complete or published.
+No cloud/provider infrastructure detour is needed for local onboarding. AUTH-002
+remains open and AUTH-003 boundary acceptance still requires dedicated verification.
+## Organization migration blocked by application control (2026-12-12)
+Owner reports EF could not load Calliqo.Api. Read-only inspection confirms API
+assembly/deps/runtimeconfig files exist and SDK selects 10.0.405. Windows Code
+Integrity events 3077/3033 at 16:49:56 local time explicitly block dotnet.exe from
+loading the workspace's bin/Debug/net10.0/Calliqo.Api.dll. Policy ID is
+0283ac0f-fff1-49ae-ada1-8a933130cad6, matching the previous application-control
+incident. This establishes an actual load block; no missing project reference
+was found. Current organization model/mappings are present but no new migration
+is generated. No application source or security-policy changes made by Codex.
+Owner guidance: keep protection enabled, first retry DbContext discovery with
+--no-build against the existing output. If the same block persists, save work
+and restart Windows (prior incident recovered after restart; no guarantee/cause
+claim), then retry discovery before scaffolding the migration. Check fresh events
+if still blocked. Migration/application and baseline test verification remain pending.
+Codex's sandbox profile lacks restored dotnet-ef, so it did not independently
+reproduce the owner's EF command or install/restore a tool. CLI first-run output
+was sandbox-owned; no owner security-setting changes were performed.
+## Organization migration scaffold recovered (2026-12-12)
+Owner reports DbContext discovery and migration scaffold commands succeeded after
+restarting Windows. Do not claim restart explains the policy block or guarantees
+future builds. No security-policy changes were requested/performed by Codex.
+Read-only review confirms 20261212215619_AddOrganizationsAndTeams creates only the
+organizations schema/four expected tables, membership/alternate keys, role checks,
+indexes and restrictive identity/organization/composite team foreign keys. Down
+drops only these four tables in valid dependency order. Existing tables are untouched.
+Scaffold/designer/snapshot and five domain files are present. git diff --check
+passed with line-ending warnings only. Development database application and the
+69-test baseline rerun remain pending. Next: start PostgreSQL and run normal
+(non --no-build) EF database update so the newly generated migration is compiled,
+then dotnet test. Hold commit until creation/listing API behavior is covered.
+## Organization schema baseline / API walkthrough (2026-12-12)
+Owner reports 69 baseline tests pass after migration guidance. This report alone
+is not an independent inspection of development migration history. Organization
+schema source/migration are present; new creation/permission behavior is not yet
+covered by that baseline. Next owner code walkthrough adds FluentValidation 12.2.0
+(core package; NuGet verified), request/response contracts, scoped onboarding service,
+GET /api/v1/auth/csrf, POST /api/v1/organizations, GET /api/v1/teams and GET
+/api/v1/teams/{teamId}. Creation requires a verified coach and CSRF, assigns both
+owner memberships server-side, and saves all four records in one EF SaveChanges
+transaction. Listing/detail query current explicit team/organization memberships;
+unauthorized team IDs return 404. Names are trimmed with raw input length 1..120.
+Manual JSON/FluentValidation handling plans field-specific Problem Details/traceId.
+API source edits are provided in chat; no implementation/new result claimed yet.
+Focused ownership/isolation/CSRF/invalid-input tests follow as the next walkthrough
+part before UI or publication. Existing 69 tests remain the initial regression
+baseline. Keep AUTH-002 open; AUTH-003 full cross-team operation coverage remains.
+## Organization API source / endpoint-test walkthrough (2026-12-12)
+Owner reports preceding API regression steps succeeded. Read-only inspection
+confirms contracts, FluentValidation rules, onboarding operation, four routes,
+DI and Program registration are present. No independent build/test/audit rerun.
+New endpoint behavior still requires focused tests. Owner walkthrough now adds
+OrganizationApiTests using framework-issued cookies, real disposable PostgreSQL
+and session-version claims. Nineteen planned cases cover anonymous requests,
+verified-email creation, CSRF missing/invalid/cross-browser tokens, server-owned
+memberships despite forged IDs/roles, trim/persist/detail behavior, two-coach list/
+detail isolation, membership removal, six invalid field cases and two malformed/
+wrong-type JSON cases with Problem Details/traceId and no partial records.
+Expected suite after edits: 88 backend cases. No new result claimed. No additional
+migration/package required for these tests. UI wiring and full AUTH-003 operation/
+constraint coverage remain pending. Hold publication until these API tests pass.
+## Organization/team backend checkpoint: owner-reported tests pass (2026-12-12)
+Owner reports new tests pass. Inspected source inventory is 88 backend cases,
+including 19 organization API cases. Codex inspected files and diffs but did not
+rerun the suite or receive raw test output. Prior owner report covered initial API
+build/regression/audit commands. Current git diff --check passes with line-ending
+warnings only. Organization/team schema, migration, four routes, FluentValidation
+12.2.0 and endpoint tests are present locally and uncommitted.
+Coverage includes verified-email/CSRF creation, server-owned organization/team
+memberships despite forged IDs/roles, trimmed stored names, real saved-team detail,
+two-user list/detail isolation, immediate team-membership removal, six invalid-name
+cases and malformed/wrong-type JSON with field errors/traceId/no partial records.
+Creation uses one relational SaveChanges transaction; this suite does not inject a
+mid-save database failure. Full AUTH-003 write/relationship/role coverage remains.
+Next: owner stages/reviews the 23 changed/new files, commits/pushes AUTH-002 (#10)
+backend checkpoint and verifies CI. Then continue the already-approved React
+onboarding workflow: sign-in/session UI, create form, authorized team list/dashboard,
+HTTPS/proxy integration and needed required-stack frontend libraries.
+No live React onboarding or production readiness claimed. Local database migration
+history was not independently inspected. Keep AUTH-002 open; no external issue/
+Project mutation authorized/performed. Source and Git remain owner-controlled.

@@ -143,5 +143,35 @@ ten new cases were inspected (62-case inventory); Codex did not rerun or inspect
 local migration history. Owner confirmed the two-browser invalidation/fresh-login check already passed. Published 76566a9; CI 49002292547 passed both jobs, verified by remote API. Cosmetic source whitespace can be cleared in the next ordinary checkpoint. Keep AUTH-002 open.
 ## Self-service logout-all test checkpoint (2026-12-12)
 GET confirmation and CSRF-protected POST /auth/logout-all are present. Owner
-reports 69 backend tests pass and confirms new browser action verification (logout, second-session 401, fresh-login stable ID). Codex inspected source without rerunning/observing the browser. Owner publication and CI remain pending. No migration.
+reports 69 backend tests pass and confirms new browser action verification (logout, second-session 401, fresh-login stable ID). Codex inspected source without rerunning/observing the browser. Published fba0b9; CI 49028048637 passed both jobs, verified by remote API. No migration.
 Keep issue open; no all-device Auth0 SSO logout/provider-event integration claimed.
+## Organization/team onboarding sequence approved (2026-12-12)
+Owner approved starting the product workflow. First schema step: organizations,
+organization memberships, teams and team memberships with composite organization
+boundary constraints. Next: transactional verified-coach creation, authorized team
+listing and input/CSRF contract tests; then React onboarding/dashboard. No schema
+implementation or new result claimed. Existing 69 tests are the baseline, not
+new organization/team behavior coverage. Hold publication until API behavior is
+exercised. Role definitions alone do not implement permission enforcement.
+## Organization/team schema scaffold (2026-12-12)
+Owner reports EF discovery/scaffolding recovered after Windows restart. Reviewed
+migration 20261212215619_AddOrganizationsAndTeams: four additive tables, membership
+keys, roles and composite organization-boundary constraints; valid Down ordering.
+Database application and 69-test baseline rerun remain pending. No organization
+creation/authorization behavior or UI completion claimed. Hold publication until
+creation/listing API tests cover the new behavior; AUTH-002 remains open.
+## Schema regression result / API plan (2026-12-12)
+Owner reports 69 baseline tests pass. Next walkthrough plans verified-coach,
+CSRF-protected organization-plus-first-team creation with server-owned roles and
+transactional persistence, authorized team list/detail, and a CSRF token endpoint.
+FluentValidation 12.2.0/manual JSON error handling is planned. No API implementation
+or new behavior verification claimed. Focused endpoint tests follow before the
+React onboarding screen and publication; do not close AUTH-002 from baseline tests.
+## Organization/team backend test checkpoint (2026-12-12)
+Owner reports endpoint tests pass; inspected inventory is 88 backend cases with
+19 new organization API cases. Schema/migration, verified-coach/CSRF creation,
+server-owned memberships, authorized team list/detail and field-specific Problem
+Details are present. Tests cover forged IDs/roles, two-user read isolation and
+membership removal. Codex did not rerun. Diff check passed. Backend publication/CI
+and React onboarding remain pending. AUTH-003 full write/relationship/role coverage
+and remaining AUTH-002 acceptance are not claimed complete. Keep issue open.

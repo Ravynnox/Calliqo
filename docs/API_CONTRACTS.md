@@ -267,3 +267,23 @@ failure notes are historical. The weather-validation exercise is cancelled;
 [disposition](API_VALIDATION.md) replaces its walkthrough. Real validation and
 contract tests are tracked under AUTH-002 (#10). TECH-003 remains open for CI
 and publication. Existing weather coverage stays until real endpoints replace it.
+
+## Organization/team onboarding contract (local implementation)
+Implemented locally under AUTH-002 on 2026-12-12. Owner reports the endpoint suite passes (88-case overall inventory); Codex inspected source without rerunning. Backend publication/CI and live React onboarding remain pending.
+- Authenticated GET /api/v1/auth/csrf: no-store JSON requestToken; existing cookie
+  and X-CSRF-TOKEN request-header contract are reused.
+- POST /api/v1/organizations: organizationName and teamName, both required strings
+  with raw length at most 120, whitespace-only rejected and stored names trimmed.
+  Verified email, authenticated current user and valid CSRF required. No caller-
+  supplied user IDs/roles. Creates organization/team and both owner memberships
+  atomically. Returns 201 with organizationId and team summary; Location points
+  to GET /api/v1/teams/{teamId}. Invalid fields/types/JSON return 400 Problem Details
+  with errors and traceId. Non-JSON content returns 415. Unverified email gets 403.
+- GET /api/v1/teams: only current memberships; summary id, organizationId,
+  organizationName, name and role. Empty array when no accessible teams.
+- GET /api/v1/teams/{teamId}: same membership filtering; inaccessible/missing IDs
+  get 404 without disclosing another team's details.
+The current read permission includes Owner, Coach and Viewer. Roles do not grant
+access to another team's football data; future writes require explicit permission
+checks. Initial entitlement assumption remains authorized-team access without billing.
+Focused endpoint tests are present and owner-reported passing. React integration and broader AUTH-003 write/relationship/role coverage remain pending.

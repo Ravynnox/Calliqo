@@ -284,5 +284,19 @@ added. Owner confirmed the two-browser check already passed: both old sessions r
 Owner reports all 69 backend tests pass. Seven added HTTP cases cover anonymous
 GET/POST, confirmation without mutation, invalid/missing/cross-browser CSRF and
 successful caller-only revocation including copied cookies and forged targets.
-Codex inspected endpoint/test source but did not rerun the suite. Owner confirmed the new real-browser button completes logout, the second session returns 401, and fresh login succeeds with the same userId. Publication and CI remain pending.
+Codex inspected endpoint/test source but did not rerun the suite. Owner confirmed the new real-browser button completes logout, the second session returns 401, and fresh login succeeds with the same userId. Published fba0b9; CI 49028048637 passed frontend/backend jobs, verified by remote API.
 Earlier SQL-based two-browser revocation check is already owner-verified.
+## Organization API test walkthrough (2026-12-12)
+Owner reports initial API regression steps succeeded. OrganizationApiTests is
+provided in chat as a complete new file with 19 cases (88 total expected).
+Disposable PostgreSQL applies all migrations; test-only framework cookie issuance
+includes internal user ID, session version and verified-email status. Tests cover
+creation/ownership, no partial records on invalid requests, CSRF, real request
+validation and two-user team reads/removal. No new suite result claimed yet.
+These tests do not by themselves finish all AUTH-003 cross-team operation coverage.
+## Organization API test result (2026-12-12)
+Owner reports tests pass after adding OrganizationApiTests; source inventory totals
+88 backend cases. Codex inspected the 19 added cases without rerunning or receiving
+raw output. Verified behavior by owner report includes creation/ownership/validation/
+CSRF and two-coach team read isolation/removal. These do not complete AUTH-003's
+full writes/relationships/role matrix or live React onboarding. Publication/CI pending.

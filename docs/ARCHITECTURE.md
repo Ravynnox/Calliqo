@@ -26,6 +26,13 @@ Teams own football data.
 Verify membership, explicit permission, and resource ownership server-side.
 Use database constraints, scoped queries, write validation, and tests
 to protect team boundaries.
+Organization/team onboarding is locally implemented with explicit organization and
+team memberships, role constraints and composite organization-boundary foreign keys.
+A verified coach can create an organization/first team and both owner memberships
+in one SaveChanges transaction. Team list/detail read current memberships; missing
+or inaccessible team IDs return 404. Owner reports passing API tests (88-case overall
+inventory). Backend publication/CI, React onboarding and full AUTH-003 acceptance
+remain pending. Roles alone do not grant access across teams.
 
 ## Playbooks
 Store searchable metadata relationally and validated diagram documents
@@ -52,10 +59,10 @@ PostgreSQL, enforced server-side. Identity uses a stable internal user ID linked
 to issuer + subject rather than mutable email. See decisions/ADR-002-identity.md.
 AUTH-002 is in progress. OIDC/cookie registration, /auth/login and protected
 /api/v1/auth/session and CSRF-protected logout are implemented locally; owner
-reports the session-validation checks pass (69-case current inventory) and real browser signup/sign-in/
+reports the session-validation checks pass (88-case current inventory) and real browser signup/sign-in/
 email verification/logout. Cookie SessionStore now uses PostgreSQL-backed hashed
 session references and per-key Data Protection tickets. Logout removes the session
-record; replayed copies are rejected. Expired-session cleanup is published in eba217d with successful CI; owner confirmed the scheduled worker log. Account-wide revocation is locally implemented through an atomic per-user session-version increment and owner-verified across two browsers; published 76566a9 with successful CI 49002292547. Self-service GET/POST /auth/logout-all is locally implemented with CSRF protection and validated-caller targeting; owner reports 69 passing tests and successful two-browser action checks. Publication/CI and provider security-event integration remain pending. Production
+record; replayed copies are rejected. Expired-session cleanup is published in eba217d with successful CI; owner confirmed the scheduled worker log. Account-wide revocation is locally implemented through an atomic per-user session-version increment and owner-verified across two browsers; published 76566a9 with successful CI 49002292547. Self-service GET/POST /auth/logout-all is locally implemented with CSRF protection and validated-caller targeting; owner reports 69 passing tests and successful two-browser action checks. Self-service revocation is published in fba0b9 with successful CI 49028048637. Provider security-event integration remains pending. Production
 key lifecycle and team permissions remain pending. Internal users are now persisted locally by issuer/subject; owner verified a stable internal ID across Auth0 logout/sign-in. Existing-session validation is locally implemented: each request checks the enabled internal user and exact issuer/subject, rejecting and removing the encountered session on mismatch. Owner reports automated/manual checks passed; published 359fed5 with successful CI 48093739493. User provisioning is published in eea0f23 with successful CI run 48087078843. Production plan,
 email/MFA/environment capabilities and cost fit remain explicit gates.
 ## Cloud and infrastructure

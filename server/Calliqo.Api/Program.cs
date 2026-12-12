@@ -1,6 +1,10 @@
 using Calliqo.Api.Infrastructure.Persistence;
 using Calliqo.Api.Infrastructure.Observability;
 using Calliqo.Api.Infrastructure.Authentication;
+using Calliqo.Api.Modules.Organizations.Application;
+using Calliqo.Api.Modules.Organizations.Contracts;
+using Calliqo.Api.Modules.Organizations.Endpoints;
+using FluentValidation;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
@@ -33,6 +37,10 @@ builder.Services.AddHealthChecks()
         "database",
         tags: ["ready"],
         timeout: TimeSpan.FromSeconds(5));
+builder.Services.AddScoped<OrganizationOnboarding>();
+builder.Services.AddScoped<
+    IValidator<CreateOrganizationRequest>,
+    CreateOrganizationRequestValidator>();
 
 var app = builder.Build();
 app.UseCalliqoRequestLogging();
@@ -57,6 +65,8 @@ var summaries = new[]
 
 var api = app.MapGroup("/api/v1")
     .WithGroupName("v1");
+
+api.MapOrganizationEndpoints();
 
 app.MapGet("/auth/login", () =>
     Results.Challenge(
