@@ -103,6 +103,10 @@ public sealed class CalliqoDbContext : DbContext
             .HasColumnName("is_disabled")
             .HasDefaultValue(false);
 
+        user.Property(x => x.SessionVersion)
+            .HasColumnName("session_version")
+            .HasDefaultValue(0L);
+
         user.HasIndex(x => new { x.Issuer, x.Subject })
             .IsUnique()
             .HasDatabaseName("ux_users_issuer_subject");

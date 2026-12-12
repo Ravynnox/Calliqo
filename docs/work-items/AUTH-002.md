@@ -126,6 +126,18 @@ Validator, cookie registration and logout-test identity updates are present. Sou
 inventory is 52 cases; owner reports all provided automated/manual checks work.
 Codex inspected code without rerunning tests or independently observing browser
 behavior. Account-disabled 401, new-login 403 and re-enable/fresh-login recovery
-are owner-confirmed. Diff check passed. Owner commit/push and new CI remain pending.
+are owner-confirmed. Diff check passed. Published 359fed5; CI run 48093739493 passed both jobs, verified by remote API.
 The hook removes encountered rejected sessions; permanent account-wide revocation
 of unpresented sessions follows. No migration/package change. Keep issue open.
+
+## Account-wide revocation plan (2026-12-08)
+Owner approved the walkthrough: user session-version counter, additive migration,
+server-issued version claim, cookie comparison and atomic revocation operation.
+Ten new cases planned (62 backend total); no new implementation/result claimed.
+Two-browser local check will bump only the owner's test account version and verify
+both old sessions fail while a fresh sign-in succeeds. No counter reset. Browser
+self-service endpoint/CSRF tests and provider-event integration remain subsequent.
+## Revocation test/migration evidence (2026-12-12)
+Owner reports passing tests and completed migrations. AddUserSessionVersion and
+ten new cases were inspected (62-case inventory); Codex did not rerun or inspect
+local migration history. Owner confirmed the two-browser invalidation/fresh-login check already passed. Whitespace cleanup, publication and CI remain pending. Keep AUTH-002 open.

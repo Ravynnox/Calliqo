@@ -1,4 +1,5 @@
 using System.Net;
+using System.Globalization;
 using System.Security.Claims;
 using System.Xml.Linq;
 using Microsoft.AspNetCore.Authentication;
@@ -220,6 +221,12 @@ public sealed class LogoutTests :
         identity.AddClaim(new Claim(
             CalliqoClaimTypes.UserId,
             user.Id.ToString("D"),
+            ClaimValueTypes.String,
+            "Calliqo"));
+
+        identity.AddClaim(new Claim(
+            CalliqoClaimTypes.SessionVersion,
+            user.SessionVersion.ToString(CultureInfo.InvariantCulture),
             ClaimValueTypes.String,
             "Calliqo"));
 

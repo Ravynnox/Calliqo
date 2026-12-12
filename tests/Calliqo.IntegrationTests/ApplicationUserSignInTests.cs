@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Globalization;
 using Calliqo.Api.Infrastructure.Authentication;
 using Calliqo.Api.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication;
@@ -160,6 +161,37 @@ public sealed class ApplicationUserSignInTests :
             .SingleAsync(user => user.Id == userId);
 
         Assert.True(saved.IsDisabled);
+    }
+
+    [Fact]
+    public async Task IncomingSessionVersion_IsReplacedWithDatabaseVersion()
+    {
+        var subject = Guid.NewGuid().ToString("N");
+        var principal = CreatePrincipal(subject);
+
+        principal.Identities.Single().AddClaim(new Claim(
+            CalliqoClaimTypes.SessionVersion,
+            "999999",
+            ClaimValueTypes.String,
+            Issuer));
+
+        var result = await RunCallbackAsync(principal);
+
+        var claim = Assert.Single(
+            result.Principal!.FindAll(CalliqoClaimTypes.SessionVersion));
+
+        await using var database = CreateContext();
+
+        var saved = await database.Users
+            .AsNoTracking()
+            .SingleAsync(user =>
+                user.Issuer == Issuer && user.Subject == subject);
+
+        Assert.Equal(
+            saved.SessionVersion.ToString(CultureInfo.InvariantCulture),
+            claim.Value);
+
+        Assert.Equal("Calliqo", claim.Issuer);
     }
 
     [Theory]

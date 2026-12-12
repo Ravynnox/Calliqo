@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using Calliqo.Api.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication;
@@ -17,6 +18,10 @@ public static class ApplicationSessionValidation
             principal,
             CalliqoClaimTypes.UserId);
 
+        var versionClaim = UniqueClaim(
+            principal,
+            CalliqoClaimTypes.SessionVersion);
+
         var issuer = UniqueClaim(principal, "iss")?.Value;
         var subject = UniqueClaim(principal, "sub")?.Value;
 
@@ -24,6 +29,13 @@ public static class ApplicationSessionValidation
             && userIdClaim?.Issuer == "Calliqo"
             && Guid.TryParse(userIdClaim.Value, out var userId)
             && userId != Guid.Empty
+            && versionClaim?.Issuer == "Calliqo"
+            && long.TryParse(
+                versionClaim.Value,
+                NumberStyles.None,
+                CultureInfo.InvariantCulture,
+                out var sessionVersion)
+            && sessionVersion >= 0
             && issuer is not null
             && subject is not null)
         {
@@ -34,7 +46,8 @@ public static class ApplicationSessionValidation
                 user => user.Id == userId
                     && user.Issuer == issuer
                     && user.Subject == subject
-                    && !user.IsDisabled,
+                    && !user.IsDisabled
+                    && user.SessionVersion == sessionVersion,
                 context.HttpContext.RequestAborted);
 
             if (isAllowed)

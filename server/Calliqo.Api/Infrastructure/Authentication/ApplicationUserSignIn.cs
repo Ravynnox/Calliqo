@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using Calliqo.Api.Modules.Identity.Application;
 using Microsoft.AspNetCore.Authentication;
@@ -33,9 +34,13 @@ public static class ApplicationUserSignIn
 
         foreach (var identity in principal.Identities)
         {
-            foreach (var claim in identity
-                .FindAll(CalliqoClaimTypes.UserId)
-                .ToArray())
+            var applicationClaims = identity.Claims
+                .Where(claim =>
+                    claim.Type == CalliqoClaimTypes.UserId
+                    || claim.Type == CalliqoClaimTypes.SessionVersion)
+                .ToArray();
+
+            foreach (var claim in applicationClaims)
             {
                 identity.RemoveClaim(claim);
             }
@@ -44,10 +49,19 @@ public static class ApplicationUserSignIn
         var authenticatedIdentity = principal.Identities
             .First(identity => identity.IsAuthenticated);
 
-        authenticatedIdentity.AddClaim(new Claim(
-            CalliqoClaimTypes.UserId,
-            user.Id.ToString("D"),
-            ClaimValueTypes.String,
-            "Calliqo"));
+        authenticatedIdentity.AddClaims(
+        [
+            new Claim(
+                CalliqoClaimTypes.UserId,
+                user.Id.ToString("D"),
+                ClaimValueTypes.String,
+                "Calliqo"),
+
+            new Claim(
+                CalliqoClaimTypes.SessionVersion,
+                user.SessionVersion.ToString(CultureInfo.InvariantCulture),
+                ClaimValueTypes.String,
+                "Calliqo")
+        ]);
     }
 }

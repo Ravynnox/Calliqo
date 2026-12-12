@@ -52,11 +52,11 @@ PostgreSQL, enforced server-side. Identity uses a stable internal user ID linked
 to issuer + subject rather than mutable email. See decisions/ADR-002-identity.md.
 AUTH-002 is in progress. OIDC/cookie registration, /auth/login and protected
 /api/v1/auth/session and CSRF-protected logout are implemented locally; owner
-reports the session-validation checks pass (52-case current inventory) and real browser signup/sign-in/
+reports the session-validation checks pass (62-case current inventory) and real browser signup/sign-in/
 email verification/logout. Cookie SessionStore now uses PostgreSQL-backed hashed
 session references and per-key Data Protection tickets. Logout removes the session
-record; replayed copies are rejected. Expired-session cleanup is published in eba217d with successful CI; owner confirmed the scheduled worker log. Account-wide revocation and production
-key lifecycle and team permissions remain pending. Internal users are now persisted locally by issuer/subject; owner verified a stable internal ID across Auth0 logout/sign-in. Existing-session validation is locally implemented: each request checks the enabled internal user and exact issuer/subject, rejecting and removing the encountered session on mismatch. Owner reports automated/manual checks passed; publication and CI remain pending. User provisioning is published in eea0f23 with successful CI run 48087078843. Production plan,
+record; replayed copies are rejected. Expired-session cleanup is published in eba217d with successful CI; owner confirmed the scheduled worker log. Account-wide revocation is locally implemented through an atomic per-user session-version increment and owner-verified across two browsers; publication/CI remain pending. Self-service revocation and provider security-event integration remain pending. Production
+key lifecycle and team permissions remain pending. Internal users are now persisted locally by issuer/subject; owner verified a stable internal ID across Auth0 logout/sign-in. Existing-session validation is locally implemented: each request checks the enabled internal user and exact issuer/subject, rejecting and removing the encountered session on mismatch. Owner reports automated/manual checks passed; published 359fed5 with successful CI 48093739493. User provisioning is published in eea0f23 with successful CI run 48087078843. Production plan,
 email/MFA/environment capabilities and cost fit remain explicit gates.
 ## Cloud and infrastructure
 TECH-002 implements local PostgreSQL 18.6 in Docker Compose with host-run

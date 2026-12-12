@@ -11,4 +11,6 @@ public sealed class ApplicationUser
     public DateTimeOffset CreatedAtUtc { get; set; }
 
     public bool IsDisabled { get; set; }
+    
+    public long SessionVersion { get; set; }
 }

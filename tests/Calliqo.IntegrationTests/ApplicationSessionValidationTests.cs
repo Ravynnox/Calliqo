@@ -1,4 +1,5 @@
 using System.Net;
+using System.Globalization;
 using System.Security.Claims;
 using System.Text.Json;
 using Calliqo.Api.Infrastructure.Authentication;
@@ -155,6 +156,115 @@ public sealed class ApplicationSessionValidationTests :
         Assert.Null(response.Headers.Location);
     }
 
+    [Fact]
+    public async Task RevokeAll_RejectsBothBrowsersButPreservesOtherUsers()
+    {
+        using var firstBrowser = await CreateSignedInClientAsync();
+        using var secondBrowser = await CreateSignedInClientAsync();
+
+        var revokedUserId = _userId;
+
+        using var otherUser = await CreateSignedInClientAsync(
+            subject: Guid.NewGuid().ToString("N"));
+
+        foreach (var browser in new[] { firstBrowser, secondBrowser })
+        {
+            using var before = await browser.GetAsync(
+                "/api/v1/auth/session");
+
+            Assert.Equal(HttpStatusCode.OK, before.StatusCode);
+        }
+
+        Assert.Equal(1, await RevokeSessionsAsync(revokedUserId));
+
+        foreach (var browser in new[] { firstBrowser, secondBrowser })
+        {
+            using var after = await browser.GetAsync(
+                "/api/v1/auth/session");
+
+            Assert.Equal(HttpStatusCode.Unauthorized, after.StatusCode);
+        }
+
+        using var unaffected = await otherUser.GetAsync(
+            "/api/v1/auth/session");
+
+        Assert.Equal(HttpStatusCode.OK, unaffected.StatusCode);
+
+        using var freshBrowser = await CreateSignedInClientAsync();
+
+        Assert.Equal(revokedUserId, _userId);
+
+        using var freshSession = await freshBrowser.GetAsync(
+            "/api/v1/auth/session");
+
+        Assert.Equal(HttpStatusCode.OK, freshSession.StatusCode);
+    }
+
+    [Fact]
+    public async Task ConcurrentRevocations_DoNotLoseAnIncrement()
+    {
+        using var client = await CreateSignedInClientAsync();
+        var userId = _userId;
+
+        long originalVersion;
+
+        await using (var database = CreateContext())
+        {
+            originalVersion = await database.Users
+                .Where(user => user.Id == userId)
+                .Select(user => user.SessionVersion)
+                .SingleAsync();
+        }
+
+        var results = await Task.WhenAll(
+            RevokeSessionsAsync(userId),
+            RevokeSessionsAsync(userId));
+
+        Assert.All(results, affected => Assert.Equal(1, affected));
+
+        await using var reader = CreateContext();
+
+        var currentVersion = await reader.Users
+            .Where(user => user.Id == userId)
+            .Select(user => user.SessionVersion)
+            .SingleAsync();
+
+        Assert.Equal(originalVersion + 2, currentVersion);
+
+        using var response = await client.GetAsync(
+            "/api/v1/auth/session");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task RevocationBeforeTicketStorage_RejectsTheOldVersion()
+    {
+        using var client = await CreateSignedInClientAsync(
+            beforeCookieIssued: async () =>
+            {
+                Assert.Equal(1, await RevokeSessionsAsync(_userId));
+            });
+
+        using var response = await client.GetAsync(
+            "/api/v1/auth/session");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task RevokingUnknownUser_DoesNotAffectExistingSession()
+    {
+        using var client = await CreateSignedInClientAsync();
+
+        Assert.Equal(0, await RevokeSessionsAsync(Guid.NewGuid()));
+
+        using var response = await client.GetAsync(
+            "/api/v1/auth/session");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
     [Theory]
     [InlineData("missing")]
     [InlineData("malformed")]
@@ -163,6 +273,11 @@ public sealed class ApplicationSessionValidationTests :
     [InlineData("different-issuer")]
     [InlineData("different-subject")]
     [InlineData("untrusted-issuer")]
+    [InlineData("missing-version")]
+    [InlineData("malformed-version")]
+    [InlineData("duplicate-version")]
+    [InlineData("stale-version")]
+    [InlineData("untrusted-version")]
     public async Task InvalidIdentityBinding_IsRejected(string change)
     {
         using var client = await CreateSignedInClientAsync(
@@ -219,6 +334,41 @@ public sealed class ApplicationSessionValidationTests :
                             claimIssuer: Issuer);
                         break;
 
+                    case "missing-version":
+                        identity.RemoveClaim(
+                            identity.FindFirst(CalliqoClaimTypes.SessionVersion)!);
+                        break;
+
+                    case "malformed-version":
+                        ReplaceClaim(
+                            identity,
+                            CalliqoClaimTypes.SessionVersion,
+                            "not-a-number");
+                        break;
+
+                    case "duplicate-version":
+                        identity.AddClaim(new Claim(
+                            CalliqoClaimTypes.SessionVersion,
+                            identity.FindFirst(CalliqoClaimTypes.SessionVersion)!.Value,
+                            ClaimValueTypes.String,
+                            "Calliqo"));
+                        break;
+
+                    case "stale-version":
+                        ReplaceClaim(
+                            identity,
+                            CalliqoClaimTypes.SessionVersion,
+                            long.MaxValue.ToString(CultureInfo.InvariantCulture));
+                        break;
+
+                    case "untrusted-version":
+                        ReplaceClaim(
+                            identity,
+                            CalliqoClaimTypes.SessionVersion,
+                            identity.FindFirst(CalliqoClaimTypes.SessionVersion)!.Value,
+                            claimIssuer: Issuer);
+                        break;
+
                     default:
                         throw new ArgumentOutOfRangeException(
                             nameof(change));
@@ -233,8 +383,10 @@ public sealed class ApplicationSessionValidationTests :
     }
 
     private async Task<HttpClient> CreateSignedInClientAsync(
-        CookieContainer? cookies = null,
-        Action<ClaimsIdentity>? changeIdentity = null)
+            CookieContainer? cookies = null,
+            Action<ClaimsIdentity>? changeIdentity = null,
+            string? subject = null,
+            Func<Task>? beforeCookieIssued = null)
     {
         cookies ??= new CookieContainer();
 
@@ -257,7 +409,7 @@ public sealed class ApplicationSessionValidationTests :
         var identity = new ClaimsIdentity(
             [
                 new Claim("iss", Issuer),
-                new Claim("sub", _subject),
+                new Claim("sub", subject ?? _subject),
                 new Claim("name", "Test Coach"),
                 new Claim("email_verified", "true")
             ],
@@ -279,17 +431,28 @@ public sealed class ApplicationSessionValidationTests :
             ClaimValueTypes.String,
             "Calliqo"));
 
+        identity.AddClaim(new Claim(
+            CalliqoClaimTypes.SessionVersion,
+            user.SessionVersion.ToString(CultureInfo.InvariantCulture),
+            ClaimValueTypes.String,
+            "Calliqo"));
+
         changeIdentity?.Invoke(identity);
 
-        await context.SignInAsync(
-            scheme,
-            new ClaimsPrincipal(identity),
-            new AuthenticationProperties
-            {
-                IsPersistent = false,
-                AllowRefresh = false,
-                ExpiresUtc = DateTimeOffset.UtcNow.AddMinutes(5)
-            });
+        if (beforeCookieIssued is not null)
+        {
+            await beforeCookieIssued();
+        }
+        
+                await context.SignInAsync(
+                    scheme,
+                    new ClaimsPrincipal(identity),
+                    new AuthenticationProperties
+                    {
+                        IsPersistent = false,
+                        AllowRefresh = false,
+                        ExpiresUtc = DateTimeOffset.UtcNow.AddMinutes(5)
+                    });
 
         Assert.True(context.Response.Headers.ContainsKey("Set-Cookie"));
 
@@ -329,6 +492,16 @@ public sealed class ApplicationSessionValidationTests :
             value,
             ClaimValueTypes.String,
             claimIssuer));
+    }
+
+    private async Task<int> RevokeSessionsAsync(Guid userId)
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+
+        var revocation = scope.ServiceProvider
+            .GetRequiredService<UserSessionRevocation>();
+
+        return await revocation.RevokeAllAsync(userId);
     }
 
     public void Dispose() => _rootFactory.Dispose();

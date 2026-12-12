@@ -104,6 +104,12 @@ namespace Calliqo.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(512)")
                         .HasColumnName("issuer");
 
+                    b.Property<long>("SessionVersion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(0L)
+                        .HasColumnName("session_version");
+
                     b.Property<string>("Subject")
                         .IsRequired()
                         .HasMaxLength(255)

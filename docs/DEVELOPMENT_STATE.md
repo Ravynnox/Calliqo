@@ -234,11 +234,73 @@ subject and enabled-user lookup, RejectPrincipal plus cookie-scheme sign-out, an
 updated logout test user provisioning. HTTP tests cover active/missing/disabled
 users, removal of the encountered session and copied-cookie rejection after
 re-enable, plus malformed/missing/duplicate/mismatched/untrusted internal claims.
-git diff --check passed with line-ending warnings only. New source is untracked
-and existing edits are uncommitted. No schema/package changes. Owner should review
-and stage the ten changed/new files, commit/push an AUTH-002 (#10) checkpoint and
-verify CI. These files include prior provisioning completion notes.
+git diff --check passed with line-ending warnings only. Session validation and its
+documentation are published in 359fed5a773c62d4aa7806d634c1ce021e5d4298. Local HEAD
+and live GitHub main matched; the working tree was clean before these completion
+notes. CI run 48093739493 passed both frontend and backend jobs, verified by remote
+API read-back. No schema/package changes. Completion notes can accompany the next
+meaningful owner commit; no separate status-only commit required.
 This hook removes a rejected session when presented; permanent account-wide
 revocation of all sessions remains pending. Old tickets without an internal ID
 require fresh sign-in. No request-time user provisioning or cached account status.
-AUTH-002 remains open/In Progress. Next after publication: account-wide revocation.
+AUTH-002 remains open/In Progress. Next proposed checkpoint: account-wide session revocation; obtain owner approval before its walkthrough.
+
+## Account-wide revocation walkthrough approved (2026-12-08)
+Owner approved starting account-wide revocation. Plan an additive bigint
+identity.users.session_version column, default zero; trusted version claim on
+validated sign-in; exact version comparison during existing-cookie validation;
+and scoped UserSessionRevocation with one atomic database increment per call.
+Revocation invalidates previously issued versions, including delayed cookie/ticket
+writes carrying the old version. Fresh sign-ins reading the new version remain
+allowed. This does not cancel already-authorized in-flight requests or end Auth0
+SSO; browser self-service sign-out-everywhere and provider security-event handling
+remain subsequent work. Expired/rejected ticket cleanup retains its existing role.
+Owner walkthrough updates both HTTP-cookie helpers and adds ten cases: four
+revocation facts, five invalid-version cases and one callback claim-replacement
+case (62 total expected). Migration review/application, tests and two-browser
+manual check remain pending; no implementation or new test result claimed yet.
+No new package. No public endpoint accepting an arbitrary target user ID. Internal
+service callers must enforce permission; a CSRF-protected self-service action follows.
+The version counter must never be reset to an earlier value. Existing pre-version
+cookies require fresh sign-in. Keep AUTH-002 open; owner controls source and Git.
+## Revocation compile blocker (2026-12-12)
+Owner supplied a failed solution build: API compiled, integration tests failed
+with CS4003/CS1002 near line 447. Read-only inspection identified a stray standalone
+S at line 446 in ApplicationSessionValidationTests.cs immediately before await
+context.SignInAsync. Owner correction is to remove that character and rebuild.
+No source changes or successful rebuild claimed. AddUserSessionVersion migration
+is not present in the inspected Git status; migration/application and 62-case test
+verification remain pending after the compile fix.
+## Build recovered; editor diagnostics pending (2026-12-12)
+Owner reports the solution build succeeds after removing the stray S; source
+inspection confirms it is gone. VS Code still reports predefined System.String
+missing in tests. Read-only inspection confirms net10.0 test project is included
+in Calliqo.slnx, implicit usings are enabled and restore assets exist. Local SDK
+selection is now 10.0.405 under the existing latestFeature policy. C# and C# Dev Kit
+extensions are installed. Suspected design-time project/reference loading issue;
+root cause unconfirmed. Owner guidance: save all, reload VS Code, select Calliqo.slnx
+if prompted, then inspect C#/C# Dev Kit Output if unresolved. No project/package/SDK
+changes made. Migration and 62-test revocation validation remain pending.
+## Account-wide revocation checkpoint: owner-verified (2026-12-12)
+Owner reports tests passed, migration finished and the two-browser manual check
+was already completed successfully: both old sessions return 401 after the version
+increment, and fresh sign-in succeeds with the original userId. Do not request a
+repeat of that manual check without a new reason. Current source inventory is 62
+backend cases. Codex inspected changes but did not rerun tests, inspect local
+migration history or independently observe the browser.
+20261212170321_AddUserSessionVersion adds only identity.users.session_version,
+non-null bigint/default 0. Trusted version claims are issued on validated sign-in
+and compared with the current user record. UserSessionRevocation increments the
+version atomically. Tests cover account isolation, concurrent increments, a delayed
+ticket write, unknown users, invalid version claims and replacement during callback.
+Existing pre-version cookies require fresh sign-in. Never reset the version.
+No browser self-service revocation endpoint/provider security-event integration yet.
+Version revocation does not end Auth0 SSO or cancel already-authorized requests.
+Stale stored tickets remain subject to rejection/removal and expiry cleanup.
+Earlier syntax blocker is resolved by owner-reported successful build/tests. Editor
+System.String diagnostics were not explicitly confirmed resolved; no code workaround.
+Diff check still flags blank-line spaces in ApplicationUser.cs line 14 and
+ApplicationSessionValidationTests.cs line 446. Owner should clear them, stage/review
+the 19 changed/new files, commit/push AUTH-002 (#10) and verify CI. This is a partial
+AUTH-002 checkpoint; keep the issue open. Next proposed work is the CSRF-protected
+self-service sign-out-everywhere action. Code/Git remain owner-controlled.

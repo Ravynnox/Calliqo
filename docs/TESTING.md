@@ -274,4 +274,9 @@ Owner reports all prescribed automated/manual checks work. Source inventory tota
 registration and test changes but did not rerun tests or receive raw output.
 Owner confirmation covers local disable/session 401, sign-in 403 and re-enable/
 fresh-login recovery. Test source covers copied-cookie rejection after the rejected
-session has been removed, even after re-enable. Publication and new CI remain pending.
+session has been removed, even after re-enable. Published 359fed5; CI 48093739493 passed frontend/backend jobs, verified by remote API.
+## Account-wide revocation tests/migration checkpoint (2026-12-12)
+Owner reports tests pass and migrations are finished. Ten added cases are present,
+bringing the source inventory to 62; no raw output supplied or independent rerun.
+Migration review confirms only the default-zero bigint session_version column is
+added. Owner confirmed the two-browser check already passed: both old sessions return 401 and a fresh sign-in succeeds with the original userId. Codex did not independently observe it. Publication/CI remain pending.

@@ -46,7 +46,7 @@ Reference: https://github.com/advisories/GHSA-g3hv-75wg-m249
 - [Accepted decision](decisions/ADR-002-identity.md) compares alternatives and
   records recovery, invitations, future MFA, privacy, cost and production gates.
 - AUTH-002 initial backend sign-in/session implementation is local; owner reports
-  passing backend checks (52-case current inventory) and verified signup/sign-in/email
+  passing backend checks (62-case current inventory) and verified signup/sign-in/email
   verification/logout. PostgreSQL ticket storage and logout revocation are local;
-  expired-session cleanup is published in eba217d with successful CI. Internal-user provisioning is locally owner-verified with stable IDs across sign-in. Existing-session disabled checks are locally implemented and owner-verified, pending publication/CI. Account-wide revocation and team authorization remain pending. Provisioning is published in eea0f23; CI 48087078843 passed both jobs.
+  expired-session cleanup is published in eba217d with successful CI. Internal-user provisioning is locally owner-verified with stable IDs across sign-in. Existing-session disabled checks are owner-verified and published in 359fed5; CI 48093739493 passed both jobs. Account-wide session-version revocation is locally implemented and owner-verified, pending publication/CI. Self-service revocation, provider events and team authorization remain pending. Provisioning is published in eea0f23; CI 48087078843 passed both jobs.
   No paid subscription authorized or claimed.

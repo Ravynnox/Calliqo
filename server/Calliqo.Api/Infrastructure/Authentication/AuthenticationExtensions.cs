@@ -132,6 +132,7 @@ public static class AuthenticationExtensions
             });
             
         services.AddScoped<ApplicationUserProvisioner>();
+        services.AddScoped<UserSessionRevocation>();
 
         return services;
     }
