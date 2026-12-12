@@ -140,4 +140,8 @@ self-service endpoint/CSRF tests and provider-event integration remain subsequen
 ## Revocation test/migration evidence (2026-12-12)
 Owner reports passing tests and completed migrations. AddUserSessionVersion and
 ten new cases were inspected (62-case inventory); Codex did not rerun or inspect
-local migration history. Owner confirmed the two-browser invalidation/fresh-login check already passed. Whitespace cleanup, publication and CI remain pending. Keep AUTH-002 open.
+local migration history. Owner confirmed the two-browser invalidation/fresh-login check already passed. Published 76566a9; CI 49002292547 passed both jobs, verified by remote API. Cosmetic source whitespace can be cleared in the next ordinary checkpoint. Keep AUTH-002 open.
+## Self-service logout-all test checkpoint (2026-12-12)
+GET confirmation and CSRF-protected POST /auth/logout-all are present. Owner
+reports 69 backend tests pass and confirms new browser action verification (logout, second-session 401, fresh-login stable ID). Codex inspected source without rerunning/observing the browser. Owner publication and CI remain pending. No migration.
+Keep issue open; no all-device Auth0 SSO logout/provider-event integration claimed.

@@ -279,4 +279,10 @@ session has been removed, even after re-enable. Published 359fed5; CI 4809373949
 Owner reports tests pass and migrations are finished. Ten added cases are present,
 bringing the source inventory to 62; no raw output supplied or independent rerun.
 Migration review confirms only the default-zero bigint session_version column is
-added. Owner confirmed the two-browser check already passed: both old sessions return 401 and a fresh sign-in succeeds with the original userId. Codex did not independently observe it. Publication/CI remain pending.
+added. Owner confirmed the two-browser check already passed: both old sessions return 401 and a fresh sign-in succeeds with the original userId. Codex did not independently observe it. Published 76566a9; CI 49002292547 passed frontend/backend jobs, verified by remote API.
+## Self-service logout-all tests (2026-12-12)
+Owner reports all 69 backend tests pass. Seven added HTTP cases cover anonymous
+GET/POST, confirmation without mutation, invalid/missing/cross-browser CSRF and
+successful caller-only revocation including copied cookies and forged targets.
+Codex inspected endpoint/test source but did not rerun the suite. Owner confirmed the new real-browser button completes logout, the second session returns 401, and fresh login succeeds with the same userId. Publication and CI remain pending.
+Earlier SQL-based two-browser revocation check is already owner-verified.

@@ -1,7 +1,10 @@
-using System.Net;
 using System.Globalization;
+using System.Net;
 using System.Security.Claims;
 using System.Xml.Linq;
+using Calliqo.Api.Infrastructure.Authentication;
+using Calliqo.Api.Infrastructure.Persistence;
+using Calliqo.Api.Modules.Identity.Application;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Hosting;
@@ -9,10 +12,10 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Mvc.Testing.Handlers;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Calliqo.Api.Infrastructure.Authentication;
-using Calliqo.Api.Modules.Identity.Application;
+using Xunit;
 
 namespace Calliqo.IntegrationTests;
 
@@ -57,7 +60,8 @@ public sealed class LogoutTests :
 
         await ReadRequestToken(client);
 
-        using var session = await client.GetAsync("/api/v1/auth/session");
+        using var session = await client.GetAsync(
+            "/api/v1/auth/session");
 
         Assert.Equal(HttpStatusCode.OK, session.StatusCode);
     }
@@ -65,14 +69,18 @@ public sealed class LogoutTests :
     [Theory]
     [InlineData(null)]
     [InlineData("invalid-token")]
-    public async Task Logout_WithoutValidToken_PreservesSession(string? token)
+    public async Task Logout_WithoutValidToken_PreservesSession(
+        string? token)
     {
         using var client = await CreateSignedInClientAsync();
 
         await ReadRequestToken(client);
 
         using var content = token is null ? null : CreateForm(token);
-        using var response = await client.PostAsync("/auth/logout", content);
+
+        using var response = await client.PostAsync(
+            "/auth/logout",
+            content);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Null(response.Headers.Location);
@@ -80,7 +88,8 @@ public sealed class LogoutTests :
             "application/problem+json",
             response.Content.Headers.ContentType?.MediaType);
 
-        using var session = await client.GetAsync("/api/v1/auth/session");
+        using var session = await client.GetAsync(
+            "/api/v1/auth/session");
 
         Assert.Equal(HttpStatusCode.OK, session.StatusCode);
     }
@@ -95,8 +104,10 @@ public sealed class LogoutTests :
         await ReadRequestToken(secondBrowser);
 
         using var content = CreateForm(firstToken);
+
         using var response = await secondBrowser.PostAsync(
-            "/auth/logout", content);
+            "/auth/logout",
+            content);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Null(response.Headers.Location);
@@ -115,12 +126,16 @@ public sealed class LogoutTests :
         var token = await ReadRequestToken(client);
 
         using var content = CreateForm(token);
-        using var response = await client.PostAsync("/auth/logout", content);
+
+        using var response = await client.PostAsync(
+            "/auth/logout",
+            content);
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.NotNull(response.Headers.Location);
 
         var redirect = response.Headers.Location!;
+
         Assert.Equal("https", redirect.Scheme);
         Assert.Equal("identity.example.test", redirect.Host);
         Assert.Equal("/oidc/logout", redirect.AbsolutePath);
@@ -137,7 +152,8 @@ public sealed class LogoutTests :
         Assert.False(string.IsNullOrWhiteSpace(
             query["state"].ToString()));
 
-        using var session = await client.GetAsync("/api/v1/auth/session");
+        using var session = await client.GetAsync(
+            "/api/v1/auth/session");
 
         Assert.Equal(HttpStatusCode.Unauthorized, session.StatusCode);
     }
@@ -147,14 +163,18 @@ public sealed class LogoutTests :
     {
         var originalCookies = new CookieContainer();
 
-        using var originalBrowser =
-            await CreateSignedInClientAsync(originalCookies);
+        using var originalBrowser = await CreateSignedInClientAsync(
+            cookies: originalCookies);
 
         // Copy the session cookie before obtaining an antiforgery token.
         var copiedCookies = new CookieContainer();
-        copiedCookies.SetCookies(
-            BaseAddress,
-            originalCookies.GetCookieHeader(BaseAddress));
+
+        foreach (Cookie cookie in originalCookies.GetCookies(BaseAddress))
+        {
+            copiedCookies.SetCookies(
+                BaseAddress,
+                $"{cookie.Name}={cookie.Value}; Path=/; Secure; HttpOnly");
+        }
 
         using var copiedBrowser = _factory.CreateDefaultClient(
             BaseAddress,
@@ -169,19 +189,225 @@ public sealed class LogoutTests :
         var token = await ReadRequestToken(originalBrowser);
 
         using var content = CreateForm(token);
+
         using var logout = await originalBrowser.PostAsync(
-            "/auth/logout", content);
+            "/auth/logout",
+            content);
 
         Assert.Equal(HttpStatusCode.Redirect, logout.StatusCode);
 
         using var afterLogout = await copiedBrowser.GetAsync(
             "/api/v1/auth/session");
 
-        Assert.Equal(HttpStatusCode.Unauthorized, afterLogout.StatusCode);
+        Assert.Equal(
+            HttpStatusCode.Unauthorized,
+            afterLogout.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("GET")]
+    [InlineData("POST")]
+    public async Task LogoutAll_WithoutSession_ReturnsUnauthorized(
+        string method)
+    {
+        using var client = _factory.CreateDefaultClient(BaseAddress);
+
+        using var request = new HttpRequestMessage(
+            new HttpMethod(method),
+            "/auth/logout-all");
+
+        using var response = await client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Null(response.Headers.Location);
+    }
+
+    [Fact]
+    public async Task LogoutAll_ConfirmationDoesNotRevokeSessions()
+    {
+        using var first = await CreateSignedInClientAsync();
+        using var second = await CreateSignedInClientAsync();
+
+        var before = await ReadUserStateAsync();
+
+        await ReadRequestToken(first, "/auth/logout-all");
+
+        var after = await ReadUserStateAsync();
+
+        Assert.Equal(before.Version, after.Version);
+
+        foreach (var browser in new[] { first, second })
+        {
+            using var response = await browser.GetAsync(
+                "/api/v1/auth/session");
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        }
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("invalid-token")]
+    public async Task LogoutAll_InvalidTokenPreservesSessions(
+        string? token)
+    {
+        using var first = await CreateSignedInClientAsync();
+        using var second = await CreateSignedInClientAsync();
+
+        await ReadRequestToken(first, "/auth/logout-all");
+
+        var before = await ReadUserStateAsync();
+
+        using var content = token is null ? null : CreateForm(token);
+
+        using var response = await first.PostAsync(
+            "/auth/logout-all",
+            content);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Null(response.Headers.Location);
+        Assert.Equal(
+            "application/problem+json",
+            response.Content.Headers.ContentType?.MediaType);
+
+        var after = await ReadUserStateAsync();
+
+        Assert.Equal(before.Version, after.Version);
+
+        foreach (var browser in new[] { first, second })
+        {
+            using var session = await browser.GetAsync(
+                "/api/v1/auth/session");
+
+            Assert.Equal(HttpStatusCode.OK, session.StatusCode);
+        }
+    }
+
+    [Fact]
+    public async Task LogoutAll_AnotherBrowsersTokenPreservesSessions()
+    {
+        using var first = await CreateSignedInClientAsync();
+        using var second = await CreateSignedInClientAsync();
+
+        var firstToken = await ReadRequestToken(
+            first,
+            "/auth/logout-all");
+
+        await ReadRequestToken(second, "/auth/logout-all");
+
+        var before = await ReadUserStateAsync();
+
+        using var content = CreateForm(firstToken);
+
+        using var response = await second.PostAsync(
+            "/auth/logout-all",
+            content);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Null(response.Headers.Location);
+
+        var after = await ReadUserStateAsync();
+
+        Assert.Equal(before.Version, after.Version);
+
+        foreach (var browser in new[] { first, second })
+        {
+            using var session = await browser.GetAsync(
+                "/api/v1/auth/session");
+
+            Assert.Equal(HttpStatusCode.OK, session.StatusCode);
+        }
+    }
+
+    [Fact]
+    public async Task LogoutAll_RevokesOnlyTheAuthenticatedUsersSessions()
+    {
+        var originalCookies = new CookieContainer();
+
+        using var first = await CreateSignedInClientAsync(
+            cookies: originalCookies);
+
+        using var second = await CreateSignedInClientAsync();
+
+        var copiedCookies = new CookieContainer();
+
+        foreach (Cookie cookie in originalCookies.GetCookies(BaseAddress))
+        {
+            copiedCookies.SetCookies(
+                BaseAddress,
+                $"{cookie.Name}={cookie.Value}; Path=/; Secure; HttpOnly");
+        }
+
+        using var copiedBrowser = _factory.CreateDefaultClient(
+            BaseAddress,
+            new CookieContainerHandler(copiedCookies));
+
+        var otherSubject = Guid.NewGuid().ToString("N");
+
+        using var otherUser = await CreateSignedInClientAsync(
+            subject: otherSubject);
+
+        var actorBefore = await ReadUserStateAsync();
+        var otherBefore = await ReadUserStateAsync(otherSubject);
+
+        foreach (var browser in new[] { first, second, copiedBrowser })
+        {
+            using var before = await browser.GetAsync(
+                "/api/v1/auth/session");
+
+            Assert.Equal(HttpStatusCode.OK, before.StatusCode);
+        }
+
+        var token = await ReadRequestToken(
+            first,
+            "/auth/logout-all");
+
+        // A submitted target must not override the authenticated caller.
+        using var content = new FormUrlEncodedContent(
+            new Dictionary<string, string>
+            {
+                ["__RequestVerificationToken"] = token,
+                ["userId"] = otherBefore.Id.ToString("D")
+            });
+
+        using var response = await first.PostAsync(
+            $"/auth/logout-all?userId={otherBefore.Id:D}",
+            content);
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.NotNull(response.Headers.Location);
+
+        var redirect = response.Headers.Location!;
+
+        Assert.Equal("https", redirect.Scheme);
+        Assert.Equal("identity.example.test", redirect.Host);
+        Assert.Equal("/oidc/logout", redirect.AbsolutePath);
+
+        var actorAfter = await ReadUserStateAsync();
+        var otherAfter = await ReadUserStateAsync(otherSubject);
+
+        Assert.Equal(actorBefore.Version + 1, actorAfter.Version);
+        Assert.Equal(otherBefore.Version, otherAfter.Version);
+
+        foreach (var browser in new[] { first, second, copiedBrowser })
+        {
+            using var session = await browser.GetAsync(
+                "/api/v1/auth/session");
+
+            Assert.Equal(
+                HttpStatusCode.Unauthorized,
+                session.StatusCode);
+        }
+
+        using var unaffected = await otherUser.GetAsync(
+            "/api/v1/auth/session");
+
+        Assert.Equal(HttpStatusCode.OK, unaffected.StatusCode);
     }
 
     private async Task<HttpClient> CreateSignedInClientAsync(
-        CookieContainer? cookies = null)
+        CookieContainer? cookies = null,
+        string subject = "test-coach")
     {
         cookies ??= new CookieContainer();
 
@@ -204,7 +430,7 @@ public sealed class LogoutTests :
         var identity = new ClaimsIdentity(
             [
                 new Claim("iss", "https://identity.example.test/"),
-                new Claim("sub", "test-coach"),
+                new Claim("sub", subject),
                 new Claim("name", "Test Coach"),
                 new Claim("sid", "test-auth0-session")
             ],
@@ -253,11 +479,14 @@ public sealed class LogoutTests :
         return client;
     }
 
-    private static async Task<string> ReadRequestToken(HttpClient client)
+    private static async Task<string> ReadRequestToken(
+        HttpClient client,
+        string path = "/auth/logout")
     {
-        using var response = await client.GetAsync("/auth/logout");
+        using var response = await client.GetAsync(path);
 
         response.EnsureSuccessStatusCode();
+
         Assert.True(response.Headers.CacheControl?.NoStore == true);
 
         var document = XDocument.Parse(
@@ -268,6 +497,23 @@ public sealed class LogoutTests :
                 "__RequestVerificationToken");
 
         return input.Attribute("value")!.Value;
+    }
+
+    private async Task<(Guid Id, long Version)> ReadUserStateAsync(
+        string subject = "test-coach")
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+
+        var database = scope.ServiceProvider
+            .GetRequiredService<CalliqoDbContext>();
+
+        var user = await database.Users
+            .AsNoTracking()
+            .SingleAsync(user =>
+                user.Issuer == "https://identity.example.test/"
+                && user.Subject == subject);
+
+        return (user.Id, user.SessionVersion);
     }
 
     private static FormUrlEncodedContent CreateForm(string token) =>

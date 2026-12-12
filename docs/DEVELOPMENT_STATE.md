@@ -299,8 +299,31 @@ Version revocation does not end Auth0 SSO or cancel already-authorized requests.
 Stale stored tickets remain subject to rejection/removal and expiry cleanup.
 Earlier syntax blocker is resolved by owner-reported successful build/tests. Editor
 System.String diagnostics were not explicitly confirmed resolved; no code workaround.
-Diff check still flags blank-line spaces in ApplicationUser.cs line 14 and
-ApplicationSessionValidationTests.cs line 446. Owner should clear them, stage/review
-the 19 changed/new files, commit/push AUTH-002 (#10) and verify CI. This is a partial
-AUTH-002 checkpoint; keep the issue open. Next proposed work is the CSRF-protected
-self-service sign-out-everywhere action. Code/Git remain owner-controlled.
+Revocation is published in 76566a94293ee11cf0b3371171045df1e5d35e81. Local HEAD
+and live GitHub main matched; working tree was clean before these completion notes.
+CI run 49002292547 succeeded; frontend and backend jobs verified by remote API.
+Published commit retains cosmetic blank-line spaces in ApplicationUser.cs line 14
+and ApplicationSessionValidationTests.cs line 446; clear during a later ordinary
+source checkpoint without rewriting history. These documentation notes can accompany
+the next meaningful commit; no separate status-only commit needed.
+This is a partial AUTH-002 checkpoint; keep the issue open. Next proposed work is
+the CSRF-protected self-service sign-out-everywhere action, awaiting owner approval.
+Code/Git remain owner-controlled. No second-computer synchronization is claimed.
+
+## Self-service sign-out-everywhere checkpoint: owner-verified (2026-12-12)
+Owner reports all 69 backend tests pass and confirms the new browser action:
+confirmation preserves sessions, submitting completes logout, another independent
+browser session returns 401, and fresh sign-in succeeds with the same userId.
+Do not request a repeat of this or the earlier SQL-based check without new reason.
+Read-only inspection confirms authenticated GET/POST /auth/logout-all, explicit
+CSRF validation before revocation, target from validated claims, version increment,
+local cookie/current Auth0 sign-out and reuse of /auth/logged-out. Seven HTTP cases
+cover anonymous GET/POST, confirmation without mutation, missing/invalid/cross-browser
+CSRF and caller-only revocation with copied/independent cookies and forged targets.
+Codex did not rerun tests or independently observe the browser. git diff --check
+passed with line-ending warnings only. No migration/package change. Eight files
+are modified: logout source/tests and six documentation files. Owner should review,
+stage and commit/push an AUTH-002 (#10) checkpoint, then verify new CI.
+No all-device Auth0 SSO logout or provider security-event integration claimed.
+Keep AUTH-002 open; organization/team authorization and broader acceptance remain
+pending. Source and Git changes remain owner-controlled.
