@@ -325,3 +325,22 @@ are historical. Codex reviewed source and ran git diff --check (passed), but did
 not rerun tests/audit or observe browser/database contents. No new backend rerun
 was necessary for this frontend change. New CI verification follows owner commit
 and push; no published result or full AUTH-002/AUTH-003 acceptance is claimed.
+## React onboarding CI (2026-12-13)
+Published commit 218cdf795f233b1a236370eada1138d4b99daa07 passed workflow 49122824549;
+Frontend checks and Backend checks both succeeded, verified by GitHub API read-back.
+https://github.com/Ravynnox/Calliqo/actions/runs/49122824549.
+No new local rerun or independent browser observation. Test counts were not read
+from this run's logs. Prior owner-reported clean local checks/live creation stand.
+## Planned AUTH-002 role/entitlement matrix (2026-12-13)
+Current source inventory: 88 backend cases. Next owner test-only walkthrough adds
+seven PostgreSQL API cases: four authorized membership/role/email combinations,
+and three organization-only roles plus provider Owner claim denial combinations.
+No runtime result or new test implementation claimed. Expected total: 95.
+See TEAM_ACCESS.md. Frontend checks need no repeat for this backend-test-only step.
+## AUTH-002 final role/entitlement tests verified (2026-12-13)
+Codex reran the backend suite outside the sandbox with approved Docker/logging
+access: 95 passed, zero failed/skipped, 14 seconds test duration, exit 0. Both
+projects compiled with --no-restore. First sandbox attempt failed from denied
+Docker pipe/Event Log access and is superseded by this successful verification.
+Seven new cases are present. Frontend unchanged; no repeat frontend checks needed.
+Publication and new CI remain pending. Full AUTH-003 coverage is not claimed.

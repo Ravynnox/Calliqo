@@ -1,7 +1,7 @@
 # GitHub Work Tracking
 
 ## Current status
-- AUTH-001 (#9) is closed/Done at published 217b049; AUTH-002 (#10) is owner-approved, open/In Progress. Remote tracking verified 2026-11-27; provider setup remains pending.
+- AUTH-001 (#9) is closed/Done at published 217b049. AUTH-002 (#10) is owner-approved and open (issue read-back 2026-12-13); React onboarding is published in 218cdf7 with successful CI. Remaining acceptance review is in progress; the remote issue body needs refreshing on authorized wrap-up. Project status was last verified In Progress on 2026-11-27.
 - Owner authorized setup before version pinning; authenticated GitHub CLI as Ravynnox.
 - Repository: https://github.com/Ravynnox/Calliqo
 - Private Project: [Calliqo Development](https://github.com/users/Ravynnox/projects/2), linked to the repository.

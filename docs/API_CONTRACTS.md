@@ -269,7 +269,7 @@ contract tests are tracked under AUTH-002 (#10). TECH-003 remains open for CI
 and publication. Existing weather coverage stays until real endpoints replace it.
 
 ## Organization/team onboarding contract (local implementation)
-Implemented locally under AUTH-002 on 2026-12-12. Owner reports the endpoint suite passes (88-case overall inventory); Codex inspected source without rerunning. Published fb4d8fe; CI run 49033874772 passed both jobs, verified by remote API. React onboarding is now implemented locally; owner reports successful browser creation and clean frontend checks. React publication remains pending.
+Implemented locally under AUTH-002 on 2026-12-12. Owner reports the endpoint suite passes (88-case overall inventory); Codex inspected source without rerunning. Published fb4d8fe; CI run 49033874772 passed both jobs, verified by remote API. React onboarding is now implemented locally; owner reports successful browser creation and clean frontend checks. React integration is published in 218cdf7; CI 49122824549 passed both jobs.
 - Authenticated GET /api/v1/auth/csrf: no-store JSON requestToken; existing cookie
   and X-CSRF-TOKEN request-header contract are reused.
 - POST /api/v1/organizations: organizationName and teamName, both required strings
@@ -286,4 +286,4 @@ Implemented locally under AUTH-002 on 2026-12-12. Owner reports the endpoint sui
 The current read permission includes Owner, Coach and Viewer. Roles do not grant
 access to another team's football data; future writes require explicit permission
 checks. Initial entitlement assumption remains authorized-team access without billing.
-Focused endpoint tests are present and owner-reported passing. React integration is locally owner-verified; its publication and broader AUTH-003 write/relationship/role coverage remain pending.
+Focused endpoint tests are present and owner-reported passing. React integration is owner-verified and published in 218cdf7 with successful CI 49122824549; broader AUTH-003 write/relationship/role coverage remains pending.

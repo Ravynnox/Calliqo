@@ -31,7 +31,9 @@ team memberships, role constraints and composite organization-boundary foreign k
 A verified coach can create an organization/first team and both owner memberships
 in one SaveChanges transaction. Team list/detail read current memberships; missing
 or inaccessible team IDs return 404. Owner reports passing API tests (88-case overall
-inventory). Backend published fb4d8fe with successful CI 49033874772. React onboarding is implemented locally with owner-reported clean frontend checks and successful live creation; publication and full AUTH-003 acceptance remain pending. Roles alone do not grant access across teams.
+inventory). Backend published fb4d8fe with successful CI 49033874772. React onboarding is owner-verified and published in 218cdf7 with successful CI 49122824549; full AUTH-003 acceptance remains pending. Roles alone do not grant access across teams.
+
+Current operation permissions and the initial authorized-team entitlement rule are documented in [team access](TEAM_ACCESS.md). The current role matrix is locally verified by the 95-case backend suite; its final test/docs publication remains under AUTH-002; future write permissions belong to their actual operations.
 
 ## Playbooks
 Store searchable metadata relationally and validated diagram documents

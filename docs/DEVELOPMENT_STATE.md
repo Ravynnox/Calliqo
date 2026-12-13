@@ -8,8 +8,7 @@ all actionable walkthroughs directly in chat for every task/document. Never
 read/display actual .env or User Secrets unnecessarily.
 
 ## Current state - reviewed 2026-12-13
-- Current task: AUTH-002 (#10), in progress. Keep the issue open; full task
-  permission/entitlement and related AUTH-003 acceptance remain outstanding.
+- Current task: AUTH-002 (#10), current-operation acceptance locally verified and ready for owner commit/push. Keep issue open until publication/CI and authorized tracking wrap-up; AUTH-003 remains planned.
 - Published backend checkpoint: fb4d8fe organization/team API, preceded by the
   authentication/session checkpoints. CI 49033874772 passed for fb4d8fe.
 - Local React onboarding is implemented: sign-in/session handling, authorized team
@@ -17,14 +16,12 @@ read/display actual .env or User Secrets unnecessarily.
   React Router, TanStack Query, React Hook Form, Zod and Tailwind.
 - Owner reports frontend build/lint/tests/audit ran clean and real browser
   organization creation worked. Inspected inventory: 16 frontend cases. Codex
-  did not rerun the suite or observe the browser. Previous backend baseline: 88.
+  did not rerun the suite or observe the browser. Backend now independently verified: 95 passed, zero failed/skipped (see latest evidence below).
 - Local HTTPS entry is https://localhost:5173 with host-preserving, TLS-verified
   API/auth proxies to https://localhost:7253; owner verified login/logout flow.
 - Current scoped minimatch overrides are 11.0.10; owner reports zero audit findings.
-- Main HEAD and local origin/main reference remain fb4d8fe. React/source/config/docs
-  changes are uncommitted; no fresh remote publication or CI result is claimed.
-- Next: owner review/stage/commit/push this React onboarding checkpoint, then verify
-  GitHub CI. Do not create a separate status-only documentation commit.
+- React onboarding is published in 218cdf795f233b1a236370eada1138d4b99daa07. Local HEAD, origin/main and live GitHub main matched; working tree was clean before these CI notes.
+- CI 49122824549 passed frontend and backend checks. Next: owner publishes final role/entitlement tests and docs, then verify that commit in CI and wrap up AUTH-002 before AUTH-003. Include these post-CI notes in the next meaningful checkpoint; no status-only commit required.
 - FND-003 second-computer verification remains explicitly deferred. Cloud provider,
   IaC, operational/production gates and football modules remain planned.
 
@@ -624,3 +621,54 @@ AUTH-002: add React onboarding and team workspace (#10).
 Verify main-push CI afterward; no remote issue/Project write or closure authorized.
 Keep AUTH-002 open; full roles/permissions/entitlements, related AUTH-003 matrix,
 later browser E2E automation and production gates are not declared complete.
+## React onboarding published and CI verified (2026-12-13)
+Read-only local status/log and live GitHub APIs confirm commit
+218cdf795f233b1a236370eada1138d4b99daa07 (AUTH-002: add React onboarding and team
+workspace (#10)) is on main. Local HEAD/origin tracking and live main matched;
+working tree was clean before these documentation notes. Workflow run 49122824549
+completed successfully; both Frontend checks and Backend checks have conclusion
+success, verified by API read-back. No job-log test-count extraction performed;
+local source inventory remains 16 frontend cases / prior 88 backend baseline.
+Run: https://github.com/Ravynnox/Calliqo/actions/runs/49122824549.
+Owner previously reported passing local build/lint/tests/audit and successful
+browser organization creation. No new independent local test/browser rerun.
+Next recommended work is reviewing remaining explicit permission/entitlement
+acceptance under AUTH-002, followed by AUTH-003 isolation coverage. No new code
+walkthrough/implementation or external issue/Project mutation started here.
+Keep AUTH-002 open. Add these post-CI handoff notes to the next meaningful owner
+commit; do not start a separate status-only commit cycle. Second-computer
+verification and production readiness are not established by this CI run.
+## AUTH-002 remaining access/entitlement review (2026-12-13)
+Owner approved continuing after published React onboarding. Read-only review of
+current code, issue #10 and tests confirms database membership/Owner-Coach-Viewer
+read filtering, transactional server-owned creation and initial authorized-team
+access without billing are already implemented. Gap is explicit role/entitlement
+coverage, not a new billing service or speculative football permission system.
+Current source case count is 88 (Fact + InlineData), not a new runtime test result.
+Chat walkthrough adds seven cases to OrganizationApiTests: assigned Owner/Coach/
+Viewer and unverified Viewer can read list/detail with no billing setup; an
+organization-only Owner/Administrator/Member with a provider Owner claim cannot
+read the team. Add an optional providerRole parameter only to the existing test
+cookie helper. No production source, migration, package, Auth0 or React change.
+Expected backend total 95 is pending owner implementation/run. Codex changed only
+documentation; TEAM_ACCESS.md records the current operation/entitlement matrix.
+GitHub issue #10 is open; its remote body still describes initial provider setup.
+Record its needed refresh for authorized wrap-up; no external writes performed.
+Current local changes before this review were post-CI documentation notes only.
+Next: owner adds/runs these tests, then review AUTH-002 acceptance/publication before
+moving to full AUTH-003. Do not finalize/close AUTH-002 from this planned coverage.
+## Final AUTH-002 test checkpoint ready for owner commit (2026-12-13)
+Owner requests proceeding with commit. Reviewed diff: OrganizationApiTests has
+seven added role/entitlement cases and optional providerRole in its test sign-in
+helper; other pending changes are documentation, including new TEAM_ACCESS.md.
+No production code/package/schema changes for this checkpoint. Codex did not stage,
+commit or push. Initial no-restore test attempt inside the sandbox hit Docker pipe
+and Windows Event Log access denials (6 passed/89 failed); rerun with approved
+outside-sandbox permissions passed all 95, zero failed/skipped, 14 seconds reported
+test duration, exit 0. Both projects compiled. No security-policy changes made.
+Current AUTH-002 operation acceptance is locally verified; local task checkboxes
+updated accordingly. Keep roadmap In progress until tests/docs are committed and
+CI verified. Next owner commit: AUTH-002: verify team roles and MVP access (#10).
+Then verify CI and authorize remote issue/Project refresh/closure; remote body is
+still stale/open. No AUTH-003 coverage beyond the tested baseline or production
+readiness is declared. Frontend is unchanged from published 218cdf7/CI49122824549.

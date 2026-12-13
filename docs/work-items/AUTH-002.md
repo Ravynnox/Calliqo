@@ -6,17 +6,17 @@ GitHub issue: [#10](https://github.com/Ravynnox/Calliqo/issues/10)
 Provide secure sign-in and authorized team access.
 
 ## Roadmap status
-In progress. Owner approved the walkthrough on 2026-11-27. Initial Auth0 signup/sign-in and authenticated session are owner-verified; broader task acceptance remains pending.
+In progress, ready for owner publication of final acceptance evidence. Current-operation acceptance checks are locally verified; new test/docs commit and its CI result remain pending. Full AUTH-003 isolation and production gates remain separate.
 
 ## Dependencies
 [AUTH-001 (#9)](https://github.com/Ravynnox/Calliqo/issues/9), [TECH-003 (#7)](https://github.com/Ravynnox/Calliqo/issues/7)
 
 ## Acceptance criteria
-- [ ] Coaches sign in and select only authorized teams.
-- [ ] Organizations, memberships, explicit permissions, and team ownership are enforced.
-- [ ] Initial subscription entitlements assume authorized teams are subscribed without payment integration.
-- [ ] Critical authentication and authorization paths are tested.
-- [ ] First real sign-in/team request endpoint validates input: valid requests succeed; malformed/invalid fields return 400 Problem Details with field-specific errors and traceId; contract tests cover both outcomes (transferred from TECH-003 #7 on 2026-11-02).
+- [x] Coaches sign in and select only authorized teams. Published API/React checkpoints and owner browser checks; see evidence below.
+- [x] Organizations, memberships, explicit permissions, and team ownership are enforced for current creation/list/detail operations; role matrix verified in the 95-test run.
+- [x] Initial subscription entitlements assume authorized teams are subscribed without payment integration; assigned-role API tests verify access without billing setup.
+- [x] Critical authentication and authorization paths are tested: 95 backend cases pass; 16 frontend cases were verified in the published React checkpoint.
+- [x] First real sign-in/team request endpoint validates input: valid requests succeed; malformed/invalid fields return 400 Problem Details with field-specific errors and traceId; contract tests cover both outcomes (transferred from TECH-003 #7 on 2026-11-02).
 
 ## Evidence and remaining work
 Owner approved starting on 2026-11-27. Provider setup instructions are delivered in chat; screenshots now show a development tenant and Calliqo Development Regular Web Application. The owner reports callback/logout URLs saved; screenshots show the email/password connection enabled and Disable Sign Ups off. Backend OIDC/cookie wiring is present and the owner reports successful real signup/sign-in with authenticated session JSON. Request-validation demonstration was transferred from TECH-003 (#7) on 2026-11-02; the weather exercise is cancelled. If endpoint sequencing changes, explicitly transfer this criterion to the first real write endpoint before closing AUTH-002.
@@ -208,3 +208,32 @@ inventory: 16 cases. Codex did not rerun/observe browser behavior; diff check pa
 Next: owner commit/push source/config/docs, then CI verification. Keep issue open;
 remaining explicit permission/entitlement criteria and AUTH-003 are not completed
 by this frontend checkpoint. No remote issue/Project mutation performed.
+## React onboarding published / CI success (2026-12-13)
+Published 218cdf795f233b1a236370eada1138d4b99daa07; local HEAD and live GitHub main
+matched. CI 49122824549 passed both frontend/backend jobs, API read-back verified:
+https://github.com/Ravynnox/Calliqo/actions/runs/49122824549.
+Working tree was clean before post-CI notes. React onboarding publication is no
+longer pending. Keep AUTH-002 open for remaining acceptance review; broader
+permissions/entitlements/AUTH-003 are not declared complete. No issue/Project writes.
+## Remaining acceptance review (2026-12-13)
+Sign-in/team selection and real request validation are evidenced by published
+218cdf7/fb4d8fe, passing CI and owner browser checks. Current explicit team read
+permission and the no-billing MVP entitlement rule are described in TEAM_ACCESS.md.
+Seven role/entitlement cases are provided in chat but not yet implemented/run;
+remaining permission/critical-path/entitlement checkboxes stay open until verified.
+No new production billing or football-write implementation is needed for this
+current-operation checkpoint. Broader AUTH-003 remains planned. Live GitHub issue
+#10 is open but its body is stale; refresh on authorized task wrap-up. No external
+issue/Project write performed. Expected 95 backend cases after owner edits.
+## Final current-operation acceptance checks passed (2026-12-13)
+Codex reviewed the seven new cases and test helper change, then ran
+`dotnet test .\Calliqo.slnx --no-restore --verbosity quiet --logger 'console;verbosity=quiet'`
+outside the sandbox with approved access. Result: 95 passed, zero failed/skipped,
+14 seconds reported test duration; command exit 0. Initial sandbox attempt could
+not access Docker/Windows logging and is not a passing run or application failure.
+No application source or Git changes performed by Codex. Role/entitlement cases
+are now implemented and verified. The current AUTH-002 criteria are locally met;
+commit this evidence and the tests, verify CI, then obtain authorization for remote
+issue/Project synchronization and closure. Keep status In progress until published.
+AUTH-003's broader cross-team operation/relationship coverage and production gates
+are separate; this verification does not declare them complete.

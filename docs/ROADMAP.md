@@ -78,3 +78,9 @@ owner publication remains before completion. AUTH-002 is not started.
 AUTH-001 acceptance complete: decision/docs published in 217b049; live GitHub main verified on 2026-11-06. Issue closure/Project Done pending authorized updates. AUTH-002 is proposed next, awaiting owner approval.
 
 2026-11-27: AUTH-002 walkthrough approved; initial provider setup pending owner completion. AUTH-001 tracking closure requested after re-verifying published 217b049.
+
+2026-12-13 AUTH-002 acceptance checkpoint: sign-in/React onboarding is published
+in 218cdf7 (successful CI49122824549). Final current-operation role/entitlement
+coverage is locally verified: Codex ran 95 backend cases, all passed. Owner commit/
+push of new tests and acceptance docs plus CI/authorized tracking wrap-up remain.
+Keep status In progress until publication; AUTH-003 remains Planned.

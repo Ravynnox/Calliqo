@@ -403,9 +403,119 @@ public sealed class OrganizationApiTests :
         Assert.Equal(before, await ReadCountsAsync());
     }
 
+    [Theory]
+    [InlineData(TeamRole.Owner, true)]
+    [InlineData(TeamRole.Coach, true)]
+    [InlineData(TeamRole.Viewer, true)]
+    [InlineData(TeamRole.Viewer, false)]
+    public async Task AssignedTeamRoles_CanReadTeamsWithoutBillingSetup(
+    TeamRole role,
+    bool emailVerified)
+    {
+        using var owner = await CreateSignedInClientAsync();
+
+        var created = await CreateOrganizationAsync(owner);
+
+        using var member = await CreateSignedInClientAsync(
+            emailVerified: emailVerified,
+            subject: Guid.NewGuid().ToString("N"));
+
+        var memberId = _currentUserId;
+        var now = DateTimeOffset.UtcNow;
+
+        await using (var database = CreateContext())
+        {
+            database.OrganizationMemberships.Add(
+                new OrganizationMembership
+                {
+                    OrganizationId = created.OrganizationId,
+                    UserId = memberId,
+                    Role = OrganizationRole.Member,
+                    CreatedAtUtc = now
+                });
+
+            database.TeamMemberships.Add(
+                new TeamMembership
+                {
+                    OrganizationId = created.OrganizationId,
+                    TeamId = created.Team.Id,
+                    UserId = memberId,
+                    Role = role,
+                    CreatedAtUtc = now
+                });
+
+            await database.SaveChangesAsync();
+        }
+
+        var listed = Assert.Single(await ReadTeamsAsync(member));
+
+        Assert.Equal(created.Team.Id, listed.Id);
+        Assert.Equal(created.OrganizationId, listed.OrganizationId);
+        Assert.Equal(role.ToString(), listed.Role);
+
+        using var response = await member.GetAsync(
+            $"/api/v1/teams/{created.Team.Id:D}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var detail = await response.Content
+            .ReadFromJsonAsync<TeamSummary>();
+
+        Assert.NotNull(detail);
+        Assert.Equal(created.Team.Id, detail.Id);
+        Assert.Equal(created.OrganizationId, detail.OrganizationId);
+        Assert.Equal(role.ToString(), detail.Role);
+    }
+
+    [Theory]
+    [InlineData(OrganizationRole.Owner)]
+    [InlineData(OrganizationRole.Administrator)]
+    [InlineData(OrganizationRole.Member)]
+    public async Task OrganizationRoleAndProviderOwnerClaim_DoNotGrantTeamAccess(
+        OrganizationRole organizationRole)
+    {
+        using var owner = await CreateSignedInClientAsync();
+
+        var created = await CreateOrganizationAsync(owner);
+
+        using var organizationMember = await CreateSignedInClientAsync(
+            subject: Guid.NewGuid().ToString("N"),
+            providerRole: "Owner");
+
+        var memberId = _currentUserId;
+
+        await using (var database = CreateContext())
+        {
+            database.OrganizationMemberships.Add(
+                new OrganizationMembership
+                {
+                    OrganizationId = created.OrganizationId,
+                    UserId = memberId,
+                    Role = organizationRole,
+                    CreatedAtUtc = DateTimeOffset.UtcNow
+                });
+
+            await database.SaveChangesAsync();
+        }
+
+        Assert.Empty(await ReadTeamsAsync(organizationMember));
+
+        using var response = await organizationMember.GetAsync(
+            $"/api/v1/teams/{created.Team.Id:D}");
+
+        await AssertProblemAsync(
+            response,
+            HttpStatusCode.NotFound);
+
+        var ownersTeam = Assert.Single(await ReadTeamsAsync(owner));
+
+        Assert.Equal(created.Team.Id, ownersTeam.Id);
+    }
+
     private async Task<HttpClient> CreateSignedInClientAsync(
-        bool emailVerified = true,
-        string? subject = null)
+    bool emailVerified = true,
+    string? subject = null,
+    string? providerRole = null)
     {
         var cookies = new CookieContainer();
 
@@ -430,15 +540,20 @@ public sealed class OrganizationApiTests :
         var identity = new ClaimsIdentity(
             [
                 new Claim("iss", "https://identity.example.test/"),
-                new Claim("sub", subject ?? _subject),
-                new Claim("name", "Test Coach"),
-                new Claim(
-                    "email_verified",
-                    emailVerified ? "true" : "false")
+            new Claim("sub", subject ?? _subject),
+            new Claim("name", "Test Coach"),
+            new Claim(
+                "email_verified",
+                emailVerified ? "true" : "false")
             ],
             scheme,
             "name",
             "roles");
+
+        if (providerRole is not null)
+        {
+            identity.AddClaim(new Claim("roles", providerRole));
+        }
 
         var provisioner = scope.ServiceProvider
             .GetRequiredService<ApplicationUserProvisioner>();
