@@ -72,7 +72,7 @@ app.MapGet("/auth/login", () =>
     Results.Challenge(
         new AuthenticationProperties
         {
-            RedirectUri = "/api/v1/auth/session",
+            RedirectUri = "/",
             IsPersistent = false,
             AllowRefresh = false
         },

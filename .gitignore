@@ -37,3 +37,6 @@ Thumbs.db
 *.tfstate
 *.tfstate.*
 *.tfplan
+
+# Local frontend HTTPS certificate and private key
+client/.certs/

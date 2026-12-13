@@ -299,4 +299,29 @@ Owner reports tests pass after adding OrganizationApiTests; source inventory tot
 88 backend cases. Codex inspected the 19 added cases without rerunning or receiving
 raw output. Verified behavior by owner report includes creation/ownership/validation/
 CSRF and two-coach team read isolation/removal. These do not complete AUTH-003's
-full writes/relationships/role matrix or live React onboarding. Publication/CI pending.
+full writes/relationships/role matrix or live React onboarding. Published fb4d8fe; CI 49033874772 passed frontend/backend jobs, verified by remote API.
+## Frontend HTTPS connection (2026-12-13)
+Owner reports automated tests passed and confirms the HTTPS5173 browser flow:
+root -> Auth0 sign-in -> frontend root -> authenticated session JSON; CSRF logout
+-> frontend root -> session 401. Codex inspected redirect/proxy source but did not
+rerun tests or observe the browser. New React onboarding UI/tests remain pending.
+## Dependency fix verification (2026-12-13)
+Owner output: minimatch 11.0.10; cross-spawn 7.1.2; full npm audit zero findings;
+frontend build/lint and one starter test pass. Eight new session/team screen cases
+are proposed in chat and are not implemented/verified yet. No backend rerun needed
+for these frontend dependency changes. Codex did not independently rerun commands.
+## React workspace and creation follow-up (2026-12-13)
+Inspected eight session/list/detail RTL cases; owner reports the screen walkthrough
+works and full audit is still zero. No independent rerun or fresh raw output.
+Eight proposed form/CSRF/error/retry/duplicate-submit cases follow in chat. Expected
+sixteen frontend cases is not a verified result. Live creation and persistence
+checks remain pending; backend authorization is covered separately, not established
+by mocked frontend HTTP tests.
+## React onboarding owner-verified checkpoint (2026-12-13)
+Owner reports clean build/lint/frontend tests/audit after the event-handler refs
+correction, and successful real browser organization creation. Source inventory is
+16 cases: eight workspace and eight creation cases. Earlier expected/pending notes
+are historical. Codex reviewed source and ran git diff --check (passed), but did
+not rerun tests/audit or observe browser/database contents. No new backend rerun
+was necessary for this frontend change. New CI verification follows owner commit
+and push; no published result or full AUTH-002/AUTH-003 acceptance is claimed.

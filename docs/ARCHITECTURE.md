@@ -5,7 +5,7 @@ Approved foundation direction. React/Vite and .NET API scaffolds with
 baseline frontend and backend tests are implemented in checkpoint c06c03d.
 Local PostgreSQL/EF persistence and API health checks are implemented and
 verified and published under TECH-002 at checkpoint 05e1abd. Football modules
-remain planned. Initial Auth0 sign-in/session code is present locally; full authentication
+remain planned. Authentication/session and organization/team API checkpoints are published; React onboarding is implemented locally and owner-verified. Full authentication
 and authorization acceptance remains pending under AUTH-002.
 Specific provider and library choices remain open where noted.
 
@@ -31,8 +31,7 @@ team memberships, role constraints and composite organization-boundary foreign k
 A verified coach can create an organization/first team and both owner memberships
 in one SaveChanges transaction. Team list/detail read current memberships; missing
 or inaccessible team IDs return 404. Owner reports passing API tests (88-case overall
-inventory). Backend publication/CI, React onboarding and full AUTH-003 acceptance
-remain pending. Roles alone do not grant access across teams.
+inventory). Backend published fb4d8fe with successful CI 49033874772. React onboarding is implemented locally with owner-reported clean frontend checks and successful live creation; publication and full AUTH-003 acceptance remain pending. Roles alone do not grant access across teams.
 
 ## Playbooks
 Store searchable metadata relationally and validated diagram documents

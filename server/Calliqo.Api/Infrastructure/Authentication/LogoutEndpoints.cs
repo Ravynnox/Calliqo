@@ -82,14 +82,15 @@ public static class LogoutEndpoints
         app.MapGet("/auth/logged-out", (HttpContext context) =>
         {
             context.Response.Headers.CacheControl = "no-store";
-            return Results.Text("You are signed out.");
+
+            return Results.Redirect("/");
         })
         .AllowAnonymous()
         .ExcludeFromDescription();
 
         app.MapGet("/auth/logout-all", (
-        HttpContext context,
-        IAntiforgery antiforgery) =>
+            HttpContext context,
+            IAntiforgery antiforgery) =>
         {
             context.Response.Headers.CacheControl = "no-store";
 

@@ -442,3 +442,17 @@ explicit source/config lint checks pass. Agent ran the stdin-only probe:
 expected exit 1 with @typescript-eslint/no-unused-vars. No source file was
 created. These checks validate the current workflow, not all upstream API
 compatibility. Review the override when lint dependencies/configuration change.
+
+## Local React HTTPS entry (owner-verified 2026-12-13)
+Use https://localhost:5173 for browser interaction. Vite proxies /api, /auth,
+/signin-oidc and /signout-callback-oidc to https://localhost:7253, preserving Host.
+The owner exported/trusted the .NET development certificate; client/.certs is
+ignored. Vite reads certificate/key files only for development serving, excluding
+build/test/preview. Backend proxy TLS verification remains enabled with the local
+certificate as its CA. No Auth0 secrets belong in Vite variables. Auth0 development
+callback/logout allowlists include exact 5173 entries alongside backend 7253.
+Owner reports front-origin login/session/logout and React organization creation
+work. Saved Auth0 dashboard settings were not independently inspected by Codex.
+React uses Router, Query, Hook Form, Zod, Tailwind 4 and shadcn Radix/Nova. Imports
+@/* map to ./src/* in TypeScript and Vite. New-computer certificate setup is still
+required independently; no second-computer continuity is claimed.

@@ -172,6 +172,39 @@ Owner reports endpoint tests pass; inspected inventory is 88 backend cases with
 19 new organization API cases. Schema/migration, verified-coach/CSRF creation,
 server-owned memberships, authorized team list/detail and field-specific Problem
 Details are present. Tests cover forged IDs/roles, two-user read isolation and
-membership removal. Codex did not rerun. Diff check passed. Backend publication/CI
-and React onboarding remain pending. AUTH-003 full write/relationship/role coverage
+membership removal. Codex did not rerun. Diff check passed. Published fb4d8fe; CI 49033874772 passed both jobs, verified by remote API. React onboarding remains pending. AUTH-003 full write/relationship/role coverage
 and remaining AUTH-002 acceptance are not claimed complete. Keep issue open.
+## React connection checkpoint planned (2026-12-12)
+Owner approved frontend onboarding continuation. First connect local HTTPS5173,
+host-preserving Vite auth/API proxies and exact Auth05173 allowlists; backend
+login/logout return to /. Keep certificate/key files ignored, proxy TLS verified
+and test/build independent of certificates. Existing 88 backend/one frontend
+checks plus front-origin login/session/logout manual validation are expected;
+no new implementation or results claimed. React form/dashboard follows.
+## React connection source and test report (2026-12-13)
+Owner reports all tests passed. Inspected source confirms fixed root redirects
+for login and logout completion, host-preserving HTTPS Vite proxies, and ignored
+local certificate paths. No independent test rerun or current count supplied.
+Frontend-origin browser login/session/logout and saved Auth0 allowlists remain
+unverified. Verify this round trip before replacing the starter with onboarding.
+Changes are local/uncommitted; task remains open.
+## Frontend connection browser check passed (2026-12-13)
+Owner confirms frontend-origin sign-in/root return, authenticated session JSON,
+logout/root return and post-logout 401 all passed. Prior automated checks also
+reported passing. React onboarding/form/team dashboard remains the next approved
+work; client still contains the Vite starter. No new commit/CI verification claimed.
+## React workspace and creation continuation (2026-12-13)
+Owner reports working React sign-in/team screens and zero audit findings. Source
+and eight RTL cases inspected; Codex did not rerun. Next chat walkthrough provides
+shadcn setup and organization/first-team form, CSRF POST, inline server validation,
+saved-team navigation and eight additional cases. Implementation/live creation/
+publication remain pending; keep issue open.
+## React onboarding locally verified, publication pending (2026-12-13)
+React sign-in/session, authorized team list/overview and organization/first-team
+creation are present, with required frontend libraries, fresh CSRF/inline errors,
+401 handling and pending-submit protection. Owner reports clean checks including
+zero audit findings and successful live organization creation. Inspected frontend
+inventory: 16 cases. Codex did not rerun/observe browser behavior; diff check passed.
+Next: owner commit/push source/config/docs, then CI verification. Keep issue open;
+remaining explicit permission/entitlement criteria and AUTH-003 are not completed
+by this frontend checkpoint. No remote issue/Project mutation performed.

@@ -50,3 +50,23 @@ Reference: https://github.com/advisories/GHSA-g3hv-75wg-m249
   verification/logout. PostgreSQL ticket storage and logout revocation are local;
   expired-session cleanup is published in eba217d with successful CI. Internal-user provisioning is locally owner-verified with stable IDs across sign-in. Existing-session disabled checks are owner-verified and published in 359fed5; CI 48093739493 passed both jobs. Account-wide session-version revocation is owner-verified and published in 76566a9; CI 49002292547 passed both jobs. Self-service revocation is owner-verified and published in fba0b9; CI 49028048637 passed both jobs. Provider events and team authorization remain pending. Provisioning is published in eea0f23; CI 48087078843 passed both jobs.
   No paid subscription authorized or claimed.
+
+## ADR-001 follow-up - newer advisories (2026-12-13)
+Owner's new audit reports minimatch 11.0.1 is affected by GHSA-cf2h-pxjq-68xw
+and GHSA-c859-jr93-m5j4. The original clean-audit evidence describes November 1,
+not the current dependency state. Updating the same three scoped overrides to
+11.0.8 is proposed in the owner walkthrough; no implementation or passing result
+yet. This remains an override across upstream 10.x declarations and requires
+lint/build/test verification. Also update compatible cross-spawn to at least
+7.1.1 for the three newly reported Windows injection advisories; no force or new
+global override is planned. See DEVELOPMENT_STATE.md for advisory links/evidence.
+ADR-001 correction (2026-12-13): proposed 11.0.8 missed GHSA-3924-r96c-gp9w,
+which affects 11.0.6..11.0.9. Owner applied 11.0.8 and build/lint/one test pass,
+but nine low audit entries remain. Corrected scoped override target is 11.0.10;
+verification pending. Cross-spawn 7.1.2 now resolves and its earlier reported
+findings are absent. Source: https://github.com/advisories/GHSA-3924-r96c-gp9w.
+ADR-001 verification (2026-12-13): owner output confirms scoped minimatch 11.0.10,
+cross-spawn 7.1.2, full audit zero findings and passing frontend build/lint/one test.
+No Codex test rerun. Keep overrides scoped and review removal with upstream updates.
+This result supersedes the preceding pending remediation notes; publication remains
+pending with the current frontend checkpoint.

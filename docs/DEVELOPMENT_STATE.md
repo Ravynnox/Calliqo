@@ -7,19 +7,30 @@ owner controls source/configuration/infrastructure and Git changes. Present
 all actionable walkthroughs directly in chat for every task/document. Never
 read/display actual .env or User Secrets unnecessarily.
 
-## Current state — reviewed 2026-12-06
-- OBS-001 acceptance is verified: published faddf7d and successful CI.
-- Issue #8 is closed and Project card Done; both confirmed by remote read-back.
-- Last completed decision task: AUTH-001 — Identity decision (#9), owner approved starting on 2026-11-06.
-- Owner prefers managed sign-in and public coach registration/organization-team creation.
-- Owner accepted ADR-002 on 2026-11-06: Auth0 hosted login, backend OIDC/PKCE,
-  secure app cookies, eight-hour sessions and app-owned memberships. Decision
-  published in 217b049. AUTH-002 is in progress; initial sign-in round trip is owner-verified.
-- FND-003 second-computer verification remains explicitly deferred.
+## Current state - reviewed 2026-12-13
+- Current task: AUTH-002 (#10), in progress. Keep the issue open; full task
+  permission/entitlement and related AUTH-003 acceptance remain outstanding.
+- Published backend checkpoint: fb4d8fe organization/team API, preceded by the
+  authentication/session checkpoints. CI 49033874772 passed for fb4d8fe.
+- Local React onboarding is implemented: sign-in/session handling, authorized team
+  list/overview, organization/first-team creation, shadcn Radix/Nova components,
+  React Router, TanStack Query, React Hook Form, Zod and Tailwind.
+- Owner reports frontend build/lint/tests/audit ran clean and real browser
+  organization creation worked. Inspected inventory: 16 frontend cases. Codex
+  did not rerun the suite or observe the browser. Previous backend baseline: 88.
+- Local HTTPS entry is https://localhost:5173 with host-preserving, TLS-verified
+  API/auth proxies to https://localhost:7253; owner verified login/logout flow.
+- Current scoped minimatch overrides are 11.0.10; owner reports zero audit findings.
+- Main HEAD and local origin/main reference remain fb4d8fe. React/source/config/docs
+  changes are uncommitted; no fresh remote publication or CI result is claimed.
+- Next: owner review/stage/commit/push this React onboarding checkpoint, then verify
+  GitHub CI. Do not create a separate status-only documentation commit.
+- FND-003 second-computer verification remains explicitly deferred. Cloud provider,
+  IaC, operational/production gates and football modules remain planned.
 
 ## Published foundation
 - TECH-001 c06c03d: React/TypeScript/Vite and .NET 10 scaffolds, tool pins,
-  baseline tests. Scoped minimatch 11.0.1 override remains under ADR-001.
+  baseline tests. Original minimatch override is recorded under ADR-001; the current local override is 11.0.10.
 - TECH-002 05e1abd: PostgreSQL Compose, private local connection configuration,
   EF/Npgsql context and probe migration, health separation, isolated persistence
   test, and owner-verified named-volume durability.
@@ -74,7 +85,7 @@ read/display actual .env or User Secrets unnecessarily.
 - These completion-status notes can accompany the next meaningful checkpoint;
   no separate status-only commit is required. No tests run for documentation-only work.
 
-## AUTH-002 current checkpoint
+## AUTH-002 initial sign-in checkpoint (historical)
 - Screenshots show development-tagged Auth0 tenant and Calliqo Development Regular
   Web Application, email/password connection enabled, and public signup allowed.
   Owner reports URL settings and backend User Secrets saved; secrets were not inspected.
@@ -419,17 +430,197 @@ including 19 organization API cases. Codex inspected files and diffs but did not
 rerun the suite or receive raw test output. Prior owner report covered initial API
 build/regression/audit commands. Current git diff --check passes with line-ending
 warnings only. Organization/team schema, migration, four routes, FluentValidation
-12.2.0 and endpoint tests are present locally and uncommitted.
+12.2.0 and endpoint tests are published in fb4d8fe5f35e30c2ee1b13c502ef0e74e5652187.
 Coverage includes verified-email/CSRF creation, server-owned organization/team
 memberships despite forged IDs/roles, trimmed stored names, real saved-team detail,
 two-user list/detail isolation, immediate team-membership removal, six invalid-name
 cases and malformed/wrong-type JSON with field errors/traceId/no partial records.
 Creation uses one relational SaveChanges transaction; this suite does not inject a
 mid-save database failure. Full AUTH-003 write/relationship/role coverage remains.
-Next: owner stages/reviews the 23 changed/new files, commits/pushes AUTH-002 (#10)
-backend checkpoint and verifies CI. Then continue the already-approved React
-onboarding workflow: sign-in/session UI, create form, authorized team list/dashboard,
-HTTPS/proxy integration and needed required-stack frontend libraries.
+Local HEAD and live GitHub main matched fb4d8fe; working tree was clean before
+these completion notes. CI run 49033874772 passed both backend and frontend jobs,
+verified by remote API read-back. These notes can accompany the next meaningful
+owner commit; no separate status-only commit required.
+Next: continue the already-approved React onboarding workflow: sign-in/session UI,
+create form, authorized team list/dashboard, HTTPS/proxy integration and needed
+required-stack frontend libraries. No new organization schema changes are required
+merely to connect this screen. Full AUTH-003 and remaining AUTH-002 acceptance stay open.
 No live React onboarding or production readiness claimed. Local database migration
 history was not independently inspected. Keep AUTH-002 open; no external issue/
 Project mutation authorized/performed. Source and Git remain owner-controlled.
+## React HTTPS/browser-entry walkthrough approved (2026-12-12)
+Owner approved continuing the React onboarding workflow. First connection checkpoint
+plans https://localhost:5173 as the development browser entry and host-preserving
+Vite proxies for /api, /auth, /signin-oidc and /signout-callback-oidc to HTTPS API7253.
+Owner will export/trust the existing .NET development certificate into ignored
+client/.certs. Vite HTTPS uses it; a custom HTTPS Agent trusts the certificate for
+the backend proxy with TLS verification enabled. No TLS validation bypass or new
+package is planned. Certificates/private keys must remain ignored and never shared.
+Config loads certificate files only for the dev server, excluding Vitest/build/
+preview so CI needs no local certificate. Auth0 development allowlists add exact
+5173 callback/logout-callback URLs alongside existing 7253 entries. Backend fixed
+post-login RedirectUri becomes / and signed-out completion redirects to /, returning
+the browser to Vite. Use the frontend entry for interactive login/logout afterward.
+Initial verification keeps the existing Vite starter and one frontend test; backend
+baseline is 88. Manual front-origin login/root return/session JSON/logout/root/401
+must pass before replacing UI. Then install/use required frontend libraries and
+build onboarding/team dashboard. No HTTPS/proxy/Auth0/source edits or new result
+claimed yet. Owner controls source/configuration/external settings and Git.
+## React connection progress / explicit Auth0 guidance (2026-12-13)
+Owner requests expanded walkthrough from Auth0 setup onward. Read-only inspection
+confirms Vite HTTPS/host-preserving proxy configuration is present and Git ignores
+both client/.certs paths. Certificate contents were not read. Backend login still
+returns to /api/v1/auth/session and logged-out completion still returns text, so
+both redirect edits remain pending. Auth0 allowlist state is unverified.
+Expanded chat guidance navigates manage.auth0.com, development tenant selector,
+Applications > Applications > Calliqo Development > URLs (or Settings > Application
+URIs in alternate layout), then edits only callback/logout URL allowlists to include
+exact 5173 entries alongside existing 7253 entries and saves/read-checks values.
+Backend root redirects, 88 backend/one frontend regression checks and front-origin
+login/logout manual checks remain pending. No source/external settings edits or new
+verification result claimed. Do not require a separate status-only doc commit.
+## React connection automated checks reported passing (2026-12-13)
+Owner reports all tests passed after the HTTPS/proxy and backend redirect edits.
+Read-only diff review confirms /auth/login now returns to / and /auth/logged-out
+redirects to / with no-store. Vite preserves the frontend host and verifies backend
+TLS with the local certificate; the certificate directory is ignored. Certificate
+and secret contents were not read. Codex did not rerun tests, and the latest report
+does not specify counts, build/lint results, or browser outcomes. Auth0 saved
+allowlists and the live HTTPS5173 login/session/logout round trip remain unverified.
+Next owner checkpoint is that browser round trip, then the already-approved React
+onboarding form, authorized team selection and dashboard. No further backend
+migration is required for this connection. Local HEAD remains fb4d8fe; source,
+configuration and documentation changes are uncommitted. Keep AUTH-002 open.
+## Frontend-origin browser connection owner-verified (2026-12-13)
+Owner confirms all five requested HTTPS5173 checks passed: frontend root, Auth0
+login returning to frontend root, authenticated session JSON, CSRF logout returning
+to frontend root, and subsequent session 401. Together with the prior passing-test
+report this verifies the local connection checkpoint by owner observation. Codex
+did not observe the browser or independently inspect saved Auth0 settings. Source
+changes remain uncommitted; no new publication or CI claim is made.
+Continue the already-approved React onboarding workflow. Client inspection still
+shows the Vite starter and React-only runtime dependencies. Next owner walkthrough
+adds React Router, TanStack Query, React Hook Form, Zod and its form resolver, with
+exact installed versions and the lockfile retained. Zod's documented strict-mode
+requirement calls for strict:true in client/tsconfig.app.json (currently absent).
+No packages or source/config files were modified by Codex. Styling/components and
+real session/onboarding/team screens follow within this workflow; no extra backend
+authentication task or migration is introduced. AUTH-002 remains open.
+## Frontend dependency audit follow-up (2026-12-13)
+Owner supplied successful dependency resolution, strict-mode build, lint and one
+frontend test after adding router/query/form libraries. Installed exact versions:
+react-router 8.5.4, @tanstack/react-query 5.108.7, react-hook-form 7.93.0,
+@hookform/resolvers 7.0.16, zod 4.6.7. Owner's full npm audit reports ten affected
+package entries (nine high, one critical) rooted in minimatch and cross-spawn.
+Read-only installed metadata confirms minimatch 11.0.1 and cross-spawn 7.0.6 under
+the development lint dependency tree. Three scoped minimatch overrides still pin
+11.0.1; installed ESLint declares cross-spawn ^7.0.6, permitting patched 7.1.1.
+Reviewed GitHub advisories identify cross-spawn 7.1.1 as addressing all three listed
+issues and minimatch 11.0.8 as addressing both listed minimatch issues. The earlier
+11.0.1 mitigation is historical and insufficient for these newer advisories.
+Owner guidance: update the existing three scoped minimatch overrides to 11.0.8,
+npm install, then npm audit fix without force to update compatible dependencies.
+Retain package-lock, verify clean install, resolved versions, full audit, build,
+lint and existing frontend test. No manifest/lockfile/source edits or remediation
+run by Codex. Zero findings and compatibility are not yet established. Continue
+React onboarding after verification; no new backend migrations/auth task required.
+Sources: https://github.com/advisories/GHSA-ghv9-86vm-4v8m,
+https://github.com/advisories/GHSA-m6qr-m48x-3xhh,
+https://github.com/advisories/GHSA-w3gc-668g-rf8f,
+https://github.com/advisories/GHSA-cf2h-pxjq-68xw,
+https://github.com/advisories/GHSA-c859-jr93-m5j4.
+## Dependency remediation result and corrected minimatch target (2026-12-13)
+Owner attachment 324416c6-cf71-4bb6-afe5-87e8d0b63e61 shows npm audit fix and npm ci
+completed, cross-spawn resolved to 7.1.2, ESLint 10.17.0 and typescript-eslint
+8.75.0; build, lint and one frontend test passed. Original high/critical findings
+are absent from the supplied new audit. Nine low entries remain, all rooted in
+minimatch 11.0.8 and GHSA-3924-r96c-gp9w. Direct package.json inspection confirms
+three overrides pin 11.0.8 and tsconfig strict:true is present. Codex did not rerun.
+The previous advice missed this additional advisory when selecting 11.0.8.
+Reviewed advisory lists affected versions 11.0.6 through 11.0.9 and patched 11.0.10:
+https://github.com/advisories/GHSA-3924-r96c-gp9w.
+Corrected owner walkthrough updates the same three overrides to 11.0.10, installs,
+checks npm ls/full audit and reruns frontend build/lint/test. No force, lockfile
+removal, new override scope or backend rerun is needed. No remediation applied by
+Codex or zero-findings result claimed. React screen implementation remains pending.
+## Dependency remediation verified / first real React screen walkthrough (2026-12-13)
+Owner supplied output confirms three scoped minimatch overrides resolve 11.0.10,
+cross-spawn 7.1.2, full audit zero findings, successful frontend build/lint and one
+passing starter test. This closes the local dependency remediation checkpoint;
+Codex did not rerun commands. Exact router/query/form/Zod dependencies and strict
+TypeScript were inspected in the prior turn. ADR-001 still requires future removal
+review once upstream matching dependencies permit; local compatibility is verified
+only to these supplied checks. Source/docs remain uncommitted.
+Next chat walkthrough, within the approved onboarding task, replaces the starter
+with session-aware sign-in, authorized team selection and a real team overview.
+Plans Tailwind's Vite plugin, runtime Zod response checks, same-origin no-store API
+GETs, React Router routes and per-user query keys. Query/mutation 401 handling
+returns to signed-out state; query cache is memory-only with inactive entries
+removed. No invented team data or feature links. Eight proposed RTL cases replace
+the counter test and cover anonymous/network-retry/empty/list/detail/404/401/invalid
+team ID behavior. No new source implementation, installation or test result claimed.
+Organization/first-team creation via React Hook Form/Zod and shadcn components
+follows as the next part of this same workflow. Full AUTH-002/AUTH-003 acceptance
+and publication remain pending. No backend migration or new weather exercise.
+## React workspace owner-verified / creation form walkthrough (2026-12-13)
+Owner reports the preceding React screen walkthrough works and audit remains at
+zero findings. Read-only inspection confirms App sign-in/team list/detail routes,
+runtime API schemas, per-user query keys, 401 session handling, Tailwind 4.3.5 and
+eight RTL cases replacing the counter test. No independent rerun/current raw test
+output; treat test/browser success as owner-reported. Local main remains fb4d8fe
+with uncommitted code/config/docs changes. No new CI/publication claim.
+Continue the approved onboarding workflow with React organization/first-team
+creation. Chat provides @/* aliases without deprecated baseUrl, shadcn Radix/Nova
+initialization and Button/Input/Label generation, a narrow buttonVariants refresh
+lint allowance, extended API error/POST contracts, React Hook Form/Zod creation page,
+and links/routes from the team list. Request body contains names only; backend
+assigns IDs/owner memberships. Fetch a fresh CSRF token on each deliberate submit;
+show field-specific Problem Details, preserve values, block repeated in-flight
+submits and keep automatic mutation retries disabled. Ambiguous POST failures
+instruct checking the team list before retry. Success invalidates current-user
+team queries and navigates to the saved team's authorized detail endpoint.
+Eight proposed creation tests cover blank fields, trimmed CSRF-protected success,
+server field errors/value retention, unverified-email direct navigation, CSRF 401,
+CSRF 400/manual retry with fresh token fetch, pending duplicate prevention/network
+failure, and POST 401. Expected frontend total sixteen only after implementation.
+No source/config/package changes or new test execution by Codex. No backend/schema/
+Auth0 edits needed. Verify generated components, build/lint/tests/audit and real
+creation/reload/re-login/mobile checks before owner publication. Keep AUTH-002 open;
+full permission/entitlement/AUTH-003 acceptance and later browser E2E remain pending.
+## React creation build blocker inspected (2026-12-13)
+Owner reports TS1128 at App.tsx:227. Read-only numbered source confirms the updated
+TeamsPage ends at line183, followed by a leftover old return block at lines185..227
+outside any function. Owner guidance removes that entire duplicate block, retaining
+the updated TeamsPage and following TeamPage. Also inspected actual creation files
+under features/organization (singular), while App imports features/organizations;
+correct the import to the existing singular path. No source files modified by
+Codex. Build/lint/tests/audit and live creation remain pending for the form step.
+## Creation handler refs lint correction verified in memory (2026-12-13)
+Owner reports react-hooks/refs at form.handleSubmit callback during component render.
+Source confirms the original supplied handler pattern. Proposed correction defines
+submit as async(values: CreateOrganizationRequest) => {...}, closes it with }, and
+invokes form.handleSubmit(submit)(event) inside the form's onSubmit event handler.
+This keeps existing duplicate-submit/unmount refs and error handling in event work.
+Codex piped the proposed component text to the installed ESLint with --stdin,
+--stdin-filename and --max-warnings 0: exit 0, no output. No source file written and
+no lint rule disabled. Owner application, full build/lint/tests/audit and real
+creation checks remain pending. This is a correction to the supplied walkthrough,
+not new feature scope or a claim that the full suite passed.
+## React onboarding local checkpoint verified (2026-12-13)
+Owner reports all requested frontend commands ran clean and successful real browser
+organization creation. Source review confirms the refs correction, singular
+features/organization import, creation route/form, fresh CSRF token per attempt,
+name-only POST body, server field errors/value retention, duplicate-pending guard,
+no automatic mutation retry, current-user team invalidation and saved-team detail
+navigation. Sixteen RTL cases are present (eight workspace/eight creation). shadcn
+components/config, aliases, Tailwind 4.3.5 and strict TypeScript are present.
+Codex did not rerun tests/audit or observe browser/database contents. Reload,
+re-login and device details were not separately supplied in the latest report.
+Read-only git diff --check passed with line-ending warnings only. Both local
+certificate/private-key paths are ignored; contents were not read. No source or
+Git mutations performed by Codex. Local HEAD remains fb4d8fe and all current
+checkpoint changes are uncommitted. Next owner publication title:
+AUTH-002: add React onboarding and team workspace (#10).
+Verify main-push CI afterward; no remote issue/Project write or closure authorized.
+Keep AUTH-002 open; full roles/permissions/entitlements, related AUTH-003 matrix,
+later browser E2E automation and production gates are not declared complete.
