@@ -8,7 +8,7 @@ all actionable walkthroughs directly in chat for every task/document. Never
 read/display actual .env or User Secrets unnecessarily.
 
 ## Current state - reviewed 2026-12-13
-- Current task: AUTH-002 (#10), current-operation acceptance locally verified and ready for owner commit/push. Keep issue open until publication/CI and authorized tracking wrap-up; AUTH-003 remains planned.
+- AUTH-002 (#10) is complete at published 527d974 / successful CI49124287415. Issue is closed/completed and its existing Project card is Done, independently read-back verified 2026-12-13. Current task is AUTH-003 (#11), owner approved continuing on 2026-12-13. Owner reports all 104 backend cases pass after API/database isolation additions and the SQLSTATE correction. This partial checkpoint is ready for owner commit/push; AUTH-003 stays open for future real endpoint authorization.
 - Published backend checkpoint: fb4d8fe organization/team API, preceded by the
   authentication/session checkpoints. CI 49033874772 passed for fb4d8fe.
 - Local React onboarding is implemented: sign-in/session handling, authorized team
@@ -16,12 +16,12 @@ read/display actual .env or User Secrets unnecessarily.
   React Router, TanStack Query, React Hook Form, Zod and Tailwind.
 - Owner reports frontend build/lint/tests/audit ran clean and real browser
   organization creation worked. Inspected inventory: 16 frontend cases. Codex
-  did not rerun the suite or observe the browser. Backend now independently verified: 95 passed, zero failed/skipped (see latest evidence below).
+  did not rerun the suite or observe the browser. Backend independently verified: 95 passed, zero failed/skipped; final commit CI49124287415 passed both jobs.
 - Local HTTPS entry is https://localhost:5173 with host-preserving, TLS-verified
   API/auth proxies to https://localhost:7253; owner verified login/logout flow.
 - Current scoped minimatch overrides are 11.0.10; owner reports zero audit findings.
 - React onboarding is published in 218cdf795f233b1a236370eada1138d4b99daa07. Local HEAD, origin/main and live GitHub main matched; working tree was clean before these CI notes.
-- CI 49122824549 passed frontend and backend checks. Next: owner publishes final role/entitlement tests and docs, then verify that commit in CI and wrap up AUTH-002 before AUTH-003. Include these post-CI notes in the next meaningful checkpoint; no status-only commit required.
+- CI 49122824549 passed frontend and backend checks. Final tests/docs are published in 527d974 and CI49124287415 passed. Issue #10 body/closed-completed state and existing Project card Done are verified. AUTH-003 is owner-approved and in progress locally; remote issue/Project updates are not authorized by that walkthrough approval. Include these post-CI notes in the next meaningful checkpoint; no status-only commit required.
 - FND-003 second-computer verification remains explicitly deferred. Cloud provider,
   IaC, operational/production gates and football modules remain planned.
 
@@ -672,3 +672,124 @@ CI verified. Next owner commit: AUTH-002: verify team roles and MVP access (#10)
 Then verify CI and authorize remote issue/Project refresh/closure; remote body is
 still stale/open. No AUTH-003 coverage beyond the tested baseline or production
 readiness is declared. Frontend is unchanged from published 218cdf7/CI49122824549.
+## Final AUTH-002 publication / CI success (2026-12-13)
+Owner published 527d974572764182ec1d8cead3228319306a4352, AUTH-002: verify team roles
+and MVP access (#10). Read-only status/log and live main API confirmed matching
+local HEAD/origin reference/live main, with clean worktree before these notes.
+CI49124287415 completed successfully; Frontend checks and Backend checks both have
+success conclusion, verified by API read-back. Acceptance evidence and all checked
+criteria were already committed in 527d974; no new test rerun or browser claim.
+https://github.com/Ravynnox/Calliqo/actions/runs/49124287415.
+Prepared concise current docs/work-items/AUTH-002.md for the proposed GitHub body,
+consolidating historical notes (retained in this state document). Current task is
+ready for tracking closure; remote issue body is still stale/open and no issue or
+Project write is authorized/performed. Final approval request is scoped to update
+issue #10 from that file, close it completed and set the existing Project card Done.
+AUTH-003 is not started. No Git mutations performed. Post-CI handoff notes can
+accompany the next meaningful commit; no separate status-only commit requested.
+## AUTH-002 authorized tracking closure verified (2026-12-13)
+Owner explicitly authorized updating issue #10, completed closure and existing
+Project card Done. GitHub connector successfully replaced the obsolete issue body
+with the concise docs/work-items/AUTH-002.md completion summary and closed the issue
+with state_reason completed. Independent connector fetch confirmed closed/completed
+and exact normalized body match. GitHub CLI's sandbox Project read hit unauthenticated
+API/access limitations; approved outside-sandbox authenticated CLI access located
+the existing item PVTI_lAHOBNByrs4BptXFzhFK76E in Ravynnox Project 2, changed Status
+from In Progress to Done and independently read it back as Done with issue URL #10.
+No duplicate item, new comment, source edit or Git mutation. AUTH-002 is complete:
+acceptance evidence is committed in 527d974 and CI49124287415 passed both jobs.
+Issue: https://github.com/Ravynnox/Calliqo/issues/10.
+Project: https://github.com/users/Ravynnox/projects/2.
+Roadmap, work tracking and architecture now reflect verified completion. These
+post-CI/closure notes are local for the next meaningful owner commit; do not create
+a separate status-only commit cycle. AUTH-003 remains Planned and is proposed next,
+awaiting owner approval; no work or external status change for #11 started here.
+FND-003 and production/security-event/IaC/operational gates remain separate.
+## AUTH-003 started / current API isolation walkthrough (2026-12-13)
+Owner approved continuing after completed AUTH-002. Read current instructions,
+state/roadmap/architecture/ADR/access docs, live issue #11, source/tests and migration.
+HEAD remains 527d974; pending changes before this task were post-CI/closure docs only.
+Remote #11 is open with the original broad cross-team CRUD acceptance; no external
+issue/Project mutation authorized/performed for this task.
+Existing coverage already includes two-owner reads, role matrix, membership removal,
+creation ownership and validation. Current API exposes organization creation and
+team reads; no team update/delete endpoints exist. Async scope question asks whether
+to accept current API/database boundaries now with mandatory per-feature future write
+isolation, or keep AUTH-003 open until future update/delete endpoints exist. That
+choice is pending; do not silently narrow/complete the original acceptance criteria.
+Independent first checkpoint provides three additional OrganizationApiTests cases:
+1. one coach reads assigned teams across two organizations and within one
+   organization, but not an unassigned sibling or another coach's team; each detail
+   uses its selected authorized team despite supplied query identifiers;
+2. removing one membership revokes just that team while another remains accessible;
+3. creation with foreign organization/team/owner IDs creates only new caller-owned
+   records and preserves inaccessible existing records/ownership.
+No production code/package/migration or helper changes planned. Expected total after
+owner edits: 98 backend cases (95 verified baseline + three). No new run claimed.
+Next checkpoint covers composite foreign keys, valid membership relationships and
+restrictive deletes using real PostgreSQL. Database integrity tests are not proof
+of caller authorization for arbitrary direct SQL or unimplemented HTTP writes.
+Keep AUTH-003 open; current checkpoint implementation/results and scope reply pending.
+## AUTH-003 scope choice received (2026-12-13)
+Owner explicitly selected: keep AUTH-003 open until future update/delete endpoints
+are implemented. Original acceptance stays intact; do not replace it with current-
+operation-only completion. Proceed with the independent three-case current API
+checkpoint and subsequent database constraints. Those checks are partial progress.
+Future real endpoint tests remain required; no fake/test-only endpoints or 405
+assertions establish authorization. DOM-001's recorded dependency is not silently
+waived by this choice; resolve sequencing explicitly when needed. No new API or
+external tracking changes authorized/performed by this reply.
+## AUTH-003 API cases owner-reported passing / database walkthrough (2026-12-13)
+Owner reports 98 backend tests pass. Source inspection confirms the three additional
+OrganizationApiTests cases for multi-team/sibling isolation, selective membership
+removal and foreign-ID creation. Codex did not rerun this 98-case suite. Diff check
+passed with line-ending warnings only; changes remain uncommitted on 527d974.
+Next chat walkthrough creates OrganizationBoundaryTests using the existing migrated
+TicketStoreDatabaseFixture. Six planned real-PostgreSQL cases: team/organization
+mismatch insert, missing matching organization membership insert, invalid membership
+organization update, restrictive deletion of team and organization membership (two
+cases), and successful deletion of an unreferenced unrelated team with original
+membership preserved. Fresh DbContexts ensure failures originate from PostgreSQL,
+with DbUpdateException/PostgresException SQLState/constraint assertions and persisted
+state checks. Constraint names were read from the committed migration, including
+its intentionally truncated organization-membership FK name ending in ~.
+Seed users/organizations/teams are isolated test data in Testcontainers, never the
+development database. Expected suite after owner adds six cases: 104, not a result.
+No production source/schema/package changes or new test execution by Codex. Keep
+AUTH-003 open per owner's choice until real future update/delete endpoints and
+caller-authorization tests exist. These database integrity cases do not authorize
+HTTP callers or protect arbitrary privileged direct SQL. Publication awaits results.
+## AUTH-003 restrict-delete SQLSTATE correction (2026-12-13)
+Owner supplied run: 104 cases executed, 102 passed, two failed. Both failures are
+ReferencedParent_CannotBeDeleted variants: actual SQLSTATE23001 vs helper's23503.
+Source and official PostgreSQL18/Npgsql docs confirm RestrictViolation=23001 and
+ForeignKeyViolation=23503 are distinct. The supplied helper wrongly assumed the
+latter for all integrity cases. Database deletes were rejected; exact constraint
+and preserved-state assertions in those two cases still require the corrected run.
+Owner correction renames helper/calls AssertConstraintViolationAsync, adds an
+optional expectedSqlState defaulting to ForeignKeyViolation, and explicitly passes
+RestrictViolation only in the parent-delete theory. Preserve exact constraint-name
+assertions and original-state reloads. Do not broadly accept either code for every
+case. No production schema change or source edit by Codex; corrected 104-case run
+is pending. AUTH-003 remains open for future real write authorization as requested.
+Sources: https://www.postgresql.org/docs/18/errcodes-appendix.html and
+https://www.npgsql.org/doc/api/Npgsql.PostgresErrorCodes.html.
+## AUTH-003 current API/database checkpoint ready for publication (2026-12-13)
+Owner reports 104 tests pass after the SQLSTATE correction. Read-only inspection
+confirms three additional API cases, six database-boundary cases and the corrected
+helper: default ForeignKeyViolation23503 for invalid membership insert/update;
+explicit RestrictViolation23001 in the referenced-parent delete theory. Exact
+constraint-name assertions and fresh-context persisted-state checks remain intact.
+Source Fact/InlineData inventory independently counted104. Codex did not rerun the
+104-case suite or receive new raw output; passing result is owner-reported.
+Tracked git diff --check passed. HEAD remains527d974; pending source changes are
+OrganizationApiTests.cs and new OrganizationBoundaryTests.cs; remaining changes
+are post-CI/closure/current-task documentation. No production schema/package/UI
+change and no Git mutation performed by Codex.
+Updated task/access/testing docs with completed partial coverage; full CRUD checkbox
+stays unchecked. Next owner commit: AUTH-003: verify current API and database
+isolation (#11). Review staged files/check, commit/push, then verify CI. Keep #11
+open per owner's explicit choice until real update/delete endpoints and caller-
+authorization tests exist; no external status/body write is authorized here.
+DOM-001's recorded dependency is not implicitly waived. Future feature sequencing
+must be resolved explicitly after publication. No separate status-only doc commit.

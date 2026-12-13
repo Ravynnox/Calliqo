@@ -344,3 +344,34 @@ projects compiled with --no-restore. First sandbox attempt failed from denied
 Docker pipe/Event Log access and is superseded by this successful verification.
 Seven new cases are present. Frontend unchanged; no repeat frontend checks needed.
 Publication and new CI remain pending. Full AUTH-003 coverage is not claimed.
+## Final AUTH-002 CI verified (2026-12-13)
+Commit 527d974572764182ec1d8cead3228319306a4352 is published on main. Workflow
+49124287415 passed Frontend checks and Backend checks (API read-back verified).
+https://github.com/Ravynnox/Calliqo/actions/runs/49124287415.
+This supplements the independently passing 95-backend run and prior React checks;
+no independent browser observation or new local rerun. Acceptance docs are committed
+in 527d974. Remote issue/Project wrap-up awaits explicit authorization.
+## AUTH-003 first checkpoint planned (2026-12-13)
+Verified baseline 95 backend cases. Three new current-API cases are supplied in
+chat for multi-team selection/sibling denial, selective revocation and foreign-ID
+creation without changing other teams. Expected total 98 is pending implementation
+and execution. Database relationship/restrictive-delete cases follow. No frontend
+change or rerun needed. Owner confirmed future real update/delete tests remain required before AUTH-003 closure.
+## AUTH-003 API checkpoint result and constraint plan (2026-12-13)
+Owner reports 98 backend cases pass; three API cases inspected. Codex did not rerun.
+Six proposed OrganizationBoundaryTests cases follow in chat, reusing Testcontainers
+and migrated schema with fresh contexts and real PostgreSQL errors. Expected total
+104 is pending implementation/run. Current checkpoint remains uncommitted. Original
+future update/delete authorization acceptance remains open per owner instruction.
+## Boundary test SQLSTATE expectation correction (2026-12-13)
+Owner output: 102 passed/two failed out of104. Parent RESTRICT deletes returned
+23001, while the original helper expected23503. Use explicit RestrictViolation for
+that theory and retain ForeignKeyViolation for invalid insert/update cases. Exact
+constraint-name/state checks remain. Corrected rerun pending; no passing104 result
+claimed and no production issue established by these assertion failures.
+## AUTH-003 partial checkpoint owner-reported passing (2026-12-13)
+Owner reports104 tests pass after the RESTRICT SQLSTATE correction. Source inventory
+confirmed104 and exact23503/23001 expectations, constraint names and state reloads
+were inspected. Codex did not rerun this suite. Three API/six database cases are
+ready for owner publication with accumulated docs; no production changes. Keep
+future real HTTP update/delete authorization coverage open. CI remains pending.

@@ -55,5 +55,38 @@ Assigned members access list/detail without billing setup; organization-only
 members cannot access team data. Codex ran all 95 backend cases successfully on
 2026-12-13: zero failures/skips. Initial sandbox access restrictions required an
 approved outside-sandbox rerun; no source or security-policy changes were made.
-New tests/docs publication and CI remain pending. Full AUTH-003 operation/
+Final tests/docs are published in 527d974; CI49124287415 passed both frontend and backend jobs. Full AUTH-003 operation/
 relationship isolation remains separate work; these cases alone do not finish it.
+
+## AUTH-003 current API/database checkpoint (2026-12-13)
+Owner reports104 backend cases pass. Source inventory confirmed:95 published cases
+plus three current-API cases and six database-boundary cases. Codex reviewed source
+without independently rerunning the104-case suite. Current additions are uncommitted.
+
+API cases cover assigned multi-team selection across/within organizations, hidden
+siblings/other teams, selective membership removal and foreign-ID creation attempts
+that preserve original records and ownership.
+
+| Database rule exercised | Expected behavior |
+|---|---|
+| Membership organization/team tuple must match its team | Invalid insert rejected:23503 |
+| Membership organization/user tuple must match organization membership | Invalid insert rejected:23503 |
+| Changing membership organization while retaining an incompatible team | Update rejected:23503 |
+| Deleting a team referenced by membership | RESTRICT rejection:23001 |
+| Deleting organization membership referenced by team membership | RESTRICT rejection:23001 |
+| Deleting an unrelated team with no memberships | Succeeds; original membership/parents preserved |
+
+Tests assert the named migration constraints and reload original persisted state
+in fresh contexts. Initial two failures were incorrect test SQLSTATE expectations;
+subsequent owner-reported104-case run passes with operation-specific codes.
+
+Foreign keys enforce relational consistency; they do not authorize HTTP callers
+or constrain arbitrary privileged direct SQL. Owner explicitly requires AUTH-003
+to remain open until real future update/delete endpoints and their authorization
+tests exist. Preserve that open criterion and the recorded DOM-001 dependency.
+Publication/CI for this partial checkpoint remain pending.
+
+References:
+- https://www.postgresql.org/docs/18/ddl-constraints.html
+- https://www.postgresql.org/docs/18/errcodes-appendix.html
+- https://learn.microsoft.com/en-us/ef/core/saving/cascade-delete

@@ -14,8 +14,8 @@ Complete requires verified acceptance criteria and committed documentation.
 | TECH-003 API conventions and CI | TECH-002 | Versioned API, OpenAPI, errors and CI checks; request-validation demonstration transferred to AUTH-002 | Complete | [#7](https://github.com/Ravynnox/Calliqo/issues/7) |
 | OBS-001 Baseline telemetry | TECH-003 | Correlated request logs, metrics and traces verified | Complete | [#8](https://github.com/Ravynnox/Calliqo/issues/8) |
 | AUTH-001 Identity decision | FND-001 | Accepted identity ADR | Complete | [#9](https://github.com/Ravynnox/Calliqo/issues/9) |
-| AUTH-002 Sign-in and teams | AUTH-001, TECH-003 | Memberships, permissions and initial entitlements work; real request validation and error contracts tested | In progress | [#10](https://github.com/Ravynnox/Calliqo/issues/10) |
-| AUTH-003 Team isolation | AUTH-002 | Unauthorized reads, writes and relationships rejected | Planned | [#11](https://github.com/Ravynnox/Calliqo/issues/11) |
+| AUTH-002 Sign-in and teams | AUTH-001, TECH-003 | Memberships, permissions and initial entitlements work; real request validation and error contracts tested | Complete | [#10](https://github.com/Ravynnox/Calliqo/issues/10) |
+| AUTH-003 Team isolation | AUTH-002 | Unauthorized reads, writes and relationships rejected | In progress | [#11](https://github.com/Ravynnox/Calliqo/issues/11) |
 | DOM-001 Football domain | AUTH-003 | Formats, rules, seasons and rosters validated | Planned | [#12](https://github.com/Ravynnox/Calliqo/issues/12) |
 | PLAY-001 Structured play contract | DOM-001 | Versioned schema and round-trip tests | Planned | [#13](https://github.com/Ravynnox/Calliqo/issues/13) |
 | PLAY-002 Playbook persistence | PLAY-001 | Save/reopen, duplication and stale-update protection | Planned | [#14](https://github.com/Ravynnox/Calliqo/issues/14) |
@@ -84,3 +84,24 @@ in 218cdf7 (successful CI49122824549). Final current-operation role/entitlement
 coverage is locally verified: Codex ran 95 backend cases, all passed. Owner commit/
 push of new tests and acceptance docs plus CI/authorized tracking wrap-up remain.
 Keep status In progress until publication; AUTH-003 remains Planned.
+2026-12-13 final AUTH-002 evidence is now published in 527d974. CI49124287415 passed
+both jobs. All current criteria are verified and acceptance documentation is
+committed. Remote issue/Project closure is ready but awaits explicit authorization;
+AUTH-003 remains Planned. Post-CI notes can join the next meaningful owner commit.
+AUTH-002 completed 2026-12-13 at published 527d974 with successful CI49124287415.
+Issue #10 body refreshed and closed/completed; existing Project card Done verified
+after owner authorization. AUTH-003 is the next proposed task, awaiting owner
+approval. Current source/acceptance docs are committed; post-closure notes may join
+the next meaningful owner commit without a separate status-only commit cycle.
+AUTH-003 owner-approved 2026-12-13. First checkpoint extends current API isolation
+coverage; database-boundary cases follow. Original CRUD acceptance remains until
+owner answers the scope question about testing future writes with their real
+features. No new implementation/test result or remote Project status is claimed.
+AUTH-003 scope choice confirmed: owner wants it kept open until real future update/
+delete endpoints and isolation tests exist. Preserve original acceptance. Current
+API/database checks are partial progress; DOM-001 dependency is not implicitly
+changed. Resolve subsequent feature sequencing explicitly before dependent work.
+AUTH-003 partial checkpoint (2026-12-13): owner reports104 backend cases pass;
+three API and six PostgreSQL boundary cases inspected. Source/test/docs publication
+and new CI pending. Keep In progress and preserve original future write criterion;
+this checkpoint does not complete AUTH-003 or waive DOM-001's dependency.

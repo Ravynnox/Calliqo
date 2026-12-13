@@ -1,7 +1,7 @@
 # GitHub Work Tracking
 
 ## Current status
-- AUTH-001 (#9) is closed/Done at published 217b049. AUTH-002 (#10) is owner-approved and open (issue read-back 2026-12-13); React onboarding is published in 218cdf7 with successful CI. Remaining acceptance review is in progress; the remote issue body needs refreshing on authorized wrap-up. Project status was last verified In Progress on 2026-11-27.
+- AUTH-001 (#9) is closed/Done at 217b049. AUTH-002 (#10) is complete at 527d974 with successful CI49124287415; issue closed/completed, updated body and existing Project card Done independently verified 2026-12-13 after owner authorization. AUTH-003 walkthrough is owner-approved and in progress locally; its remote issue/Project remains unchanged.
 - Owner authorized setup before version pinning; authenticated GitHub CLI as Ravynnox.
 - Repository: https://github.com/Ravynnox/Calliqo
 - Private Project: [Calliqo Development](https://github.com/users/Ravynnox/projects/2), linked to the repository.
@@ -12,7 +12,7 @@
   closure and Project Done were verified on 2026-11-06 after successful CI.
 - Workflow BOARD_LAYOUT and Status column grouping were verified through
   verticalGroupByFields. groupByFields alone does not report board columns.
-- GitHub connector/plugin discovery were unavailable; authenticated GitHub CLI is the verified fallback.
+- GitHub connector now supports issue reads/updates and was used for AUTH-002 closure. It exposes no Project controls; authenticated CLI outside the sandbox is the verified Project fallback when sandbox access fails.
 - Tracking documentation is committed and published in d01167c.
 - Current completion updates are local; include them in the next checkpoint.
 
@@ -45,7 +45,7 @@ Use a Board view grouped by Status:
 
 FND-001, FND-002, FND-004, TECH-001, TECH-002, and TECH-003 are Done.
 FND-003 remains In Progress with second-computer verification deferred.
-OBS-001 and AUTH-001 are Done. AUTH-002 is In Progress following owner walkthrough approval.
+OBS-001, AUTH-001 and AUTH-002 are Done. AUTH-002 issue closure/body and Project Done were independently verified on 2026-12-13. AUTH-003 walkthrough is approved locally; remote tracking changes require separate authorization.
 Use a note in the issue body for waiting work; no additional custom field is
 required initially.
 
@@ -147,8 +147,8 @@ need not be rewritten into a new self-referential commit after each commit.
 | TECH-003 | [API conventions and CI](work-items/TECH-003.md) | Complete | [#7](https://github.com/Ravynnox/Calliqo/issues/7) |
 | OBS-001 | [Baseline telemetry](work-items/OBS-001.md) | Complete | [#8](https://github.com/Ravynnox/Calliqo/issues/8) |
 | AUTH-001 | [Identity decision](work-items/AUTH-001.md) | Complete | [#9](https://github.com/Ravynnox/Calliqo/issues/9) |
-| AUTH-002 | [Sign-in and teams](work-items/AUTH-002.md) | In progress | [#10](https://github.com/Ravynnox/Calliqo/issues/10) |
-| AUTH-003 | [Team isolation](work-items/AUTH-003.md) | Planned | [#11](https://github.com/Ravynnox/Calliqo/issues/11) |
+| AUTH-002 | [Sign-in and teams](work-items/AUTH-002.md) | Complete | [#10](https://github.com/Ravynnox/Calliqo/issues/10) |
+| AUTH-003 | [Team isolation](work-items/AUTH-003.md) | In progress | [#11](https://github.com/Ravynnox/Calliqo/issues/11) |
 | DOM-001 | [Football domain](work-items/DOM-001.md) | Planned | [#12](https://github.com/Ravynnox/Calliqo/issues/12) |
 | PLAY-001 | [Structured play contract](work-items/PLAY-001.md) | Planned | [#13](https://github.com/Ravynnox/Calliqo/issues/13) |
 | PLAY-002 | [Playbook persistence](work-items/PLAY-002.md) | Planned | [#14](https://github.com/Ravynnox/Calliqo/issues/14) |

@@ -512,6 +512,269 @@ public sealed class OrganizationApiTests :
         Assert.Equal(created.Team.Id, ownersTeam.Id);
     }
 
+    [Fact]
+    public async Task MultiTeamCoach_SeesOnlyAssignedTeamsAndSelectedDetails()
+    {
+        using var coach = await CreateSignedInClientAsync();
+        var coachId = _currentUserId;
+
+        var firstCreated = await CreateOrganizationAsync(coach);
+        var secondCreated = await CreateOrganizationAsync(coach);
+
+        using var otherCoach = await CreateSignedInClientAsync(
+            subject: Guid.NewGuid().ToString("N"));
+
+        var otherCoachId = _currentUserId;
+        var otherCreated = await CreateOrganizationAsync(otherCoach);
+
+        var assignedSiblingId = Guid.NewGuid();
+        var hiddenSiblingId = Guid.NewGuid();
+        var now = DateTimeOffset.UtcNow;
+
+        await using (var database = CreateContext())
+        {
+            database.Teams.AddRange(
+                new Team
+                {
+                    Id = assignedSiblingId,
+                    OrganizationId = firstCreated.OrganizationId,
+                    Name = "Junior Varsity",
+                    CreatedAtUtc = now
+                },
+                new Team
+                {
+                    Id = hiddenSiblingId,
+                    OrganizationId = firstCreated.OrganizationId,
+                    Name = "Unassigned Team",
+                    CreatedAtUtc = now
+                });
+
+            database.TeamMemberships.Add(
+                new TeamMembership
+                {
+                    OrganizationId = firstCreated.OrganizationId,
+                    TeamId = assignedSiblingId,
+                    UserId = coachId,
+                    Role = TeamRole.Viewer,
+                    CreatedAtUtc = now
+                });
+
+            await database.SaveChangesAsync();
+        }
+
+        var expectedTeams = new[]
+        {
+        firstCreated.Team,
+        secondCreated.Team,
+        new TeamSummary(
+            assignedSiblingId,
+            firstCreated.OrganizationId,
+            firstCreated.Team.OrganizationName,
+            "Junior Varsity",
+            "Viewer")
+    };
+
+        var listed = await ReadTeamsAsync(
+            coach,
+            $"/api/v1/teams?userId={otherCoachId:D}" +
+            $"&organizationId={otherCreated.OrganizationId:D}" +
+            $"&teamId={otherCreated.Team.Id:D}");
+
+        Assert.Equal(expectedTeams.Length, listed.Length);
+
+        foreach (var expected in expectedTeams)
+        {
+            Assert.Contains(expected, listed);
+
+            using var response = await coach.GetAsync(
+                $"/api/v1/teams/{expected.Id:D}" +
+                $"?organizationId={otherCreated.OrganizationId:D}");
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            var detail = await response.Content
+                .ReadFromJsonAsync<TeamSummary>();
+
+            Assert.NotNull(detail);
+            Assert.Equal(expected, detail);
+        }
+
+        foreach (var inaccessibleId in new[]
+        {
+        hiddenSiblingId,
+        otherCreated.Team.Id
+    })
+        {
+            using var response = await coach.GetAsync(
+                $"/api/v1/teams/{inaccessibleId:D}");
+
+            await AssertProblemAsync(
+                response,
+                HttpStatusCode.NotFound);
+        }
+
+        Assert.Equal(
+            otherCreated.Team,
+            Assert.Single(await ReadTeamsAsync(otherCoach)));
+
+        foreach (var expected in expectedTeams)
+        {
+            using var response = await otherCoach.GetAsync(
+                $"/api/v1/teams/{expected.Id:D}");
+
+            await AssertProblemAsync(
+                response,
+                HttpStatusCode.NotFound);
+        }
+    }
+
+    [Fact]
+    public async Task RemovingOneTeamMembership_PreservesOtherTeamAccess()
+    {
+        using var coach = await CreateSignedInClientAsync();
+        var coachId = _currentUserId;
+
+        var firstCreated = await CreateOrganizationAsync(coach);
+        var secondCreated = await CreateOrganizationAsync(coach);
+
+        Assert.Equal(2, (await ReadTeamsAsync(coach)).Length);
+
+        await using (var database = CreateContext())
+        {
+            var removed = await database.TeamMemberships
+                .Where(membership =>
+                    membership.TeamId == firstCreated.Team.Id
+                    && membership.UserId == coachId)
+                .ExecuteDeleteAsync();
+
+            Assert.Equal(1, removed);
+
+            Assert.True(
+                await database.OrganizationMemberships.AnyAsync(
+                    membership =>
+                        membership.OrganizationId ==
+                            firstCreated.OrganizationId
+                        && membership.UserId == coachId));
+        }
+
+        Assert.Equal(
+            secondCreated.Team,
+            Assert.Single(await ReadTeamsAsync(coach)));
+
+        using var removedResponse = await coach.GetAsync(
+            $"/api/v1/teams/{firstCreated.Team.Id:D}");
+
+        await AssertProblemAsync(
+            removedResponse,
+            HttpStatusCode.NotFound);
+
+        using var retainedResponse = await coach.GetAsync(
+            $"/api/v1/teams/{secondCreated.Team.Id:D}");
+
+        Assert.Equal(HttpStatusCode.OK, retainedResponse.StatusCode);
+
+        var retainedTeam = await retainedResponse.Content
+            .ReadFromJsonAsync<TeamSummary>();
+
+        Assert.NotNull(retainedTeam);
+        Assert.Equal(secondCreated.Team, retainedTeam);
+    }
+
+    [Fact]
+    public async Task CreationWithForeignIds_CreatesOnlyCallerOwnedRecords()
+    {
+        using var owner = await CreateSignedInClientAsync();
+        var ownerId = _currentUserId;
+
+        var original = await CreateOrganizationAsync(owner);
+
+        using var requester = await CreateSignedInClientAsync(
+            subject: Guid.NewGuid().ToString("N"));
+
+        var requesterId = _currentUserId;
+        var token = await ReadCsrfTokenAsync(requester);
+
+        using var response = await PostOrganizationAsync(
+            requester,
+            new
+            {
+                organizationName = "New Club",
+                teamName = "New Team",
+                organizationId = original.OrganizationId,
+                teamId = original.Team.Id,
+                userId = ownerId,
+                ownerUserId = ownerId
+            },
+            token);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var created = await response.Content
+            .ReadFromJsonAsync<OrganizationCreatedResponse>();
+
+        Assert.NotNull(created);
+        Assert.NotEqual(original.OrganizationId, created.OrganizationId);
+        Assert.NotEqual(original.Team.Id, created.Team.Id);
+        Assert.Equal(created.OrganizationId, created.Team.OrganizationId);
+        Assert.Equal("New Club", created.Team.OrganizationName);
+        Assert.Equal("New Team", created.Team.Name);
+
+        Assert.Equal(
+            original.Team,
+            Assert.Single(await ReadTeamsAsync(owner)));
+
+        Assert.Equal(
+            created.Team,
+            Assert.Single(await ReadTeamsAsync(requester)));
+
+        await using (var database = CreateContext())
+        {
+            var originalOrganization = await database.Organizations
+                .AsNoTracking()
+                .SingleAsync(entry =>
+                    entry.Id == original.OrganizationId);
+
+            var originalTeam = await database.Teams
+                .AsNoTracking()
+                .SingleAsync(entry =>
+                    entry.Id == original.Team.Id);
+
+            var originalOwner = await database.TeamMemberships
+                .AsNoTracking()
+                .SingleAsync(entry =>
+                    entry.TeamId == original.Team.Id);
+
+            var newOwner = await database.TeamMemberships
+                .AsNoTracking()
+                .SingleAsync(entry =>
+                    entry.TeamId == created.Team.Id);
+
+            Assert.Equal(
+                original.Team.OrganizationName,
+                originalOrganization.Name);
+
+            Assert.Equal(original.Team.Name, originalTeam.Name);
+            Assert.Equal(ownerId, originalOwner.UserId);
+            Assert.Equal(TeamRole.Owner, originalOwner.Role);
+            Assert.Equal(requesterId, newOwner.UserId);
+            Assert.Equal(TeamRole.Owner, newOwner.Role);
+        }
+
+        using var foreignResponse = await requester.GetAsync(
+            $"/api/v1/teams/{original.Team.Id:D}");
+
+        await AssertProblemAsync(
+            foreignResponse,
+            HttpStatusCode.NotFound);
+
+        using var reverseResponse = await owner.GetAsync(
+            $"/api/v1/teams/{created.Team.Id:D}");
+
+        await AssertProblemAsync(
+            reverseResponse,
+            HttpStatusCode.NotFound);
+    }
+
     private async Task<HttpClient> CreateSignedInClientAsync(
     bool emailVerified = true,
     string? subject = null,

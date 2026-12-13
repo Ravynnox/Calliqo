@@ -5,8 +5,7 @@ Approved foundation direction. React/Vite and .NET API scaffolds with
 baseline frontend and backend tests are implemented in checkpoint c06c03d.
 Local PostgreSQL/EF persistence and API health checks are implemented and
 verified and published under TECH-002 at checkpoint 05e1abd. Football modules
-remain planned. Authentication/session and organization/team API checkpoints are published; React onboarding is implemented locally and owner-verified. Full authentication
-and authorization acceptance remains pending under AUTH-002.
+remain planned. Authentication/session and organization/team API checkpoints are published; React onboarding is implemented locally and owner-verified. AUTH-002 current-operation acceptance is complete at published 527d974; AUTH-003 isolation and production readiness remain pending.
 Specific provider and library choices remain open where noted.
 
 ## System
@@ -33,7 +32,7 @@ in one SaveChanges transaction. Team list/detail read current memberships; missi
 or inaccessible team IDs return 404. Owner reports passing API tests (88-case overall
 inventory). Backend published fb4d8fe with successful CI 49033874772. React onboarding is owner-verified and published in 218cdf7 with successful CI 49122824549; full AUTH-003 acceptance remains pending. Roles alone do not grant access across teams.
 
-Current operation permissions and the initial authorized-team entitlement rule are documented in [team access](TEAM_ACCESS.md). The current role matrix is locally verified by the 95-case backend suite; its final test/docs publication remains under AUTH-002; future write permissions belong to their actual operations.
+Current operation permissions and the initial authorized-team entitlement rule are documented in [team access](TEAM_ACCESS.md). The current role matrix is verified by the 95-case backend suite and published in 527d974 with successful CI49124287415; AUTH-002 is complete; future write permissions belong to their actual operations.
 
 ## Playbooks
 Store searchable metadata relationally and validated diagram documents
@@ -58,7 +57,7 @@ and upstream tokens remain server-side. Public signup permits verified coaches
 to create organizations/teams; membership and permissions remain app-owned in
 PostgreSQL, enforced server-side. Identity uses a stable internal user ID linked
 to issuer + subject rather than mutable email. See decisions/ADR-002-identity.md.
-AUTH-002 is in progress. OIDC/cookie registration, /auth/login and protected
+AUTH-002 current-operation acceptance is complete; broader AUTH-003 isolation and production gates remain separately tracked. OIDC/cookie registration, /auth/login and protected
 /api/v1/auth/session and CSRF-protected logout are implemented locally; owner
 reports the session-validation checks pass (88-case current inventory) and real browser signup/sign-in/
 email verification/logout. Cookie SessionStore now uses PostgreSQL-backed hashed
