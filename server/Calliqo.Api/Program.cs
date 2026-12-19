@@ -41,7 +41,7 @@ builder.Services.AddScoped<OrganizationOnboarding>();
 builder.Services.AddScoped<
     IValidator<CreateOrganizationRequest>,
     CreateOrganizationRequestValidator>();
-    
+
 builder.Services.AddScoped<TeamSettings>();
 
 builder.Services.AddScoped<

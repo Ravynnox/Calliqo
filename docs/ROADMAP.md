@@ -119,3 +119,28 @@ present locally. Owner reports browser behavior and backend tests pass (123-case
 inventory). Codex independently ran frontend build/lint/31 tests: all passed.
 Two blank source lines still have trailing spaces; owner cleanup/publication and
 new CI remain. AUTH-003 stays open for actual deletion HTTP authorization.
+
+2026-12-19 rename checkpoint published in66eb910c0c3a56f306a3884d79b5dbea7fd1a503.
+CI50477993378 passed both backend and frontend checks for the exact published SHA.
+Keep AUTH-003 In progress for actual deletion endpoint authorization. Next proposed
+walkthrough defines deletion behavior/permissions and isolation tests, pending owner
+approval. DOM-001 dependency is unchanged; post-CI notes join next meaningful commit.
+
+2026-12-19 owner approved the team-deletion walkthrough within AUTH-003. Backend
+transactional owner-only DELETE and isolation/rollback cases first; React typed-name
+confirmation/tests follow. Expected backend139 is pending implementation/run.
+Keep AUTH-003 open until full feature validation/docs publication/CI and acceptance
+review. DOM-001 dependency unchanged; no new implementation/completion claimed.
+
+2026-12-19 deletion backend139 cases are owner-reported passing; inspected inventory
+matches. Prior Application Control test block no longer blocks this reported run;
+root cause is unproven. React confirmation/API/cache/UI tests walkthrough continues
+within the approved feature. Expected frontend46 remains pending; owner browser,
+full acceptance review, docs/source publication and CI remain before completion.
+
+2026-12-19 AUTH-003 local acceptance verified for implemented operations: real
+owner-only update/deletion and API/DB isolation cases exist. Backend139 passing and
+browser working are owner-reported; frontend build/lint/46 tests independently pass.
+All local work-item criteria are checked with evidence. Keep In progress until owner
+source/docs commit/push and new CI. Issue/Project wrap-up requires authorization.
+DOM-001 remains next proposed development task after completion and owner approval.

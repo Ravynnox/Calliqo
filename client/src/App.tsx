@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { ApiError, getSession, getTeam, getTeams } from './lib/api'
 import CreateOrganizationPage from './features/organization/CreateOrganizationPage'
 import EditTeamPage from './features/teams/EditTeamPage'
+import DeleteTeamPage from './features/teams/DeleteTeamPage'
 
 const actionClass =
   'inline-flex min-h-11 items-center justify-center rounded-lg ' +
@@ -236,12 +237,21 @@ function TeamPage({ userId }: { userId: string }) {
         </dl>
       </div>
       {team.data.role === 'Owner' && (
-        <Link
-          to={`/teams/${team.data.id}/settings`}
-          className={actionClass}
-        >
-          Edit team name
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            to={`/teams/${team.data.id}/settings`}
+            className={actionClass}
+          >
+            Edit team name
+          </Link>
+
+          <Link
+            to={`/teams/${team.data.id}/delete`}
+            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-red-300 px-5 py-3 text-sm font-semibold text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-4"
+          >
+            Delete team
+          </Link>
+        </div>
       )}
     </section>
   )
@@ -339,6 +349,12 @@ export default function App() {
                 Back to teams
               </Link>
             </section>
+          }
+        />
+        <Route
+          path="/teams/:teamId/delete"
+          element={
+            <DeleteTeamPage userId={session.data.userId} />
           }
         />
       </Routes>

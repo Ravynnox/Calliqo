@@ -14,5 +14,5 @@ public sealed record TeamSummary(
 public sealed record OrganizationCreatedResponse(
     Guid OrganizationId,
     TeamSummary Team);
-    
+
 public sealed record RenameTeamRequest(string? Name);

@@ -61,6 +61,9 @@ public sealed partial class OrganizationApiTests :
     [InlineData(
         "PUT",
         "/api/v1/teams/00000000-0000-0000-0000-000000000001/name")]
+    [InlineData(
+        "DELETE",
+        "/api/v1/teams/00000000-0000-0000-0000-000000000001")]
     public async Task AnonymousRequests_ReturnUnauthorized(
         string method,
         string path)

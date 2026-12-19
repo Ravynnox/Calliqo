@@ -402,3 +402,64 @@ Git diff --check still flags spaces on otherwise blank source lines:
 OrganizationContracts.cs:17 and Program.cs:44. Owner cleanup is pending. No need
 to rerun functional suites solely for that whitespace cleanup. Owner publication
 and CI remain pending; actual deletion authorization keeps AUTH-003 open.
+
+## Team-name checkpoint published CI (2026-12-19)
+Commit66eb910c0c3a56f306a3884d79b5dbea7fd1a503 is on live main. Workflow50477993378
+completed successfully for this SHA with both Backend checks and Frontend checks
+successful, verified by connector read-back. No CI job-log case-count extraction or
+new local rerun. Prior independent frontend31 passing and owner-reported backend123
+passing/browser results stand. git show --check HEAD still finds the two documented
+blank-line spaces; cosmetic cleanup can join next meaningful change.
+
+## Planned team-deletion checks (2026-12-19)
+Published backend123 baseline. New partial OrganizationApiTests.TeamDeletion.cs
+provides15 cases plus one anonymous DELETE InlineData in existing file: expected139
+backend cases, not executed. Success covers multiple target memberships, sibling/
+foreign retention, repeat404 and preserved organization/memberships/session. Denials
+cover Coach/Viewer, foreign/missing IDs, three organization-only roles, missing/
+invalid/foreign CSRF and removed membership with unchanged persisted state. Last-team
+unverified Owner is permitted while organization remains. Two fault-injection cases
+stop parent deletion after real child deletion, verifying PostgreSQL transaction
+rollback and FK-conflict mapping/unexpected-error propagation. These injections do
+not prove actual concurrent races or future football FK behavior. Frontend deletion
+and its tests follow backend verification. No new suite run by Codex.
+
+## Deletion suite execution blocked (2026-12-19)
+Owner run --no-build failed before test discovery with0x800711C7 loading
+Calliqo.IntegrationTests.dll; total0 tests ran. This is not a failing assertion or
+missing-test-package diagnosis. CodeIntegrity3077/3033 confirm enforcement by the
+same policy recorded in prior incidents. Backend139 remains unverified. Preserve
+Smart App Control; owner restart then Docker/build/test is the next diagnostic step
+(previous restart recovery is not a guarantee). No Codex suite rerun/source change.
+
+## Deletion backend passing; frontend checks planned (2026-12-19)
+Owner reports139 backend cases pass; inspected inventory139. Prior load failure is
+followed by a passing owner run; cause not inferred. Codex did not rerun backend.
+Git diff --check now passes. React walkthrough adds15 cases to31 baseline: expected46,
+not an executed result. Cover owner exact confirmation/204 and cache/list retention;
+two non-owner roles; cancel;400 CSRF deliberate retry with fresh token; two401 stages;
+PUT-independent DELETE403/404; inaccessible team GET;409 refresh/reconfirmation;
+pending duplicate/network ambiguity; late completion preserving other-team route;
+invalid ID; unexpected200 requiring recheck. Empty204 mock must use null body.
+Shared request-helper refactor requires all existing frontend tests to pass too.
+Browser cancellation/deletion/reload/other-team/old-URL checks remain pending, using
+an expendable team only. No new local frontend checks performed by Codex.
+
+## Browser login database availability failure (2026-12-19)
+Owner login callback500 is traced to Npgsql refused connection127.0.0.1:5432 during
+user provisioning. Read-only Compose inspection confirms development postgres is
+Exited255; cause unknown. Separate temporary Testcontainers DBs explain why139
+integration tests can pass independently. Owner Compose startup/readiness/fresh
+sign-in retry remains. Codex ran frontend build after deletion UI additions: pass.
+No new frontend lint/test run or successful deletion browser observation claimed.
+
+## AUTH-003 deletion verification ready for publication (2026-12-19)
+Codex ran frontend lint and tests: passed; four files/46 cases. Earlier independent
+frontend build after these additions passed. No new backend rerun: owner reports139
+passing and source inventory matches. New deletion tests cover exact confirmation,
+204/no JSON, scope/cache preservation, roles/direct routes/cancel, CSRF recovery,
+401 stages,403/404/409, pending/network uncertainty, invalid ID, unexpected200 and
+completion after navigation. Owner reports browser working; no independent browser
+observation. git diff --check passes. Readiness probe could not reach API7253 during
+review, so live-service readiness remains independently unverified. Publication and
+new CI remain before completion. No extra audit/dependency changes or reruns.

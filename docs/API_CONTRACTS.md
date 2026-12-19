@@ -304,3 +304,18 @@ Owner reports browser checks work. Codex ran frontend build, lint and31 tests on
 2026-12-19: all passed. Backend123-case passing result is owner-reported; source
 inventory confirmed. Source/docs publication and new CI remain pending. AUTH-003
 stays open for actual deletion endpoint authorization.
+
+## Team deletion (implemented locally; reviewed 2026-12-19)
+DELETE /api/v1/teams/{teamId}: no body; valid session/current explicit team Owner,
+matching organization membership and X-CSRF-TOKEN required.204 with no response
+body/no-store. Anonymous401; readable non-owner403; missing/inaccessible/repeated
+request404; invalid CSRF400; known constraint/serialization/deadlock conflict409
+Problem Details. Selected path ID determines target; query IDs cannot redirect it.
+Selected team/team memberships removed atomically. Organization/accounts/org
+memberships/sibling/foreign teams remain; last-team deletion retains organization.
+React requires typed-name confirmation and fresh CSRF per deliberate attempt.
+DELETE success requires204 without JSON parsing. Conflict/uncertain outcomes require
+read/reconfirmation before another attempt; no automatic write retry. The shared
+private HTTP helper returns Response, with a separate JSON wrapper for existing
+contracts. Source/frontend checks reviewed: independent build/lint/46 tests pass;
+backend139 and working browser are owner-reported. Publication/CI pending.

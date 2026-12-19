@@ -104,3 +104,26 @@ other roles, blocks direct-route editing and handles later403/404; API permissio
 checks remain authoritative. Owner reports browser flow works. Backend123 passing
 is owner-reported; Codex independently ran frontend build/lint/31 tests, all passed.
 Publication/CI pending. AUTH-003 remains open for actual deletion authorization.
+
+## Team deletion (implemented locally; acceptance reviewed 2026-12-19)
+Current explicit team Owner with matching organization membership may DELETE the
+selected team with valid CSRF. Current Coach/Viewer403; missing/inaccessible/removed
+membership404; anonymous401. Organization/provider roles alone grant no permission.
+No additional email-verification gate. Selected-team memberships and team are removed
+in one Serializable transaction containing the access check. Preserve organization,
+organization memberships, users/sessions and all sibling/foreign teams. Deleting the
+last team retains its organization. Existing Restrict FKs remain; future dependent
+football records block deletion until separately approved retention behavior exists.
+Known constraint/concurrency conflicts409 and unexpected failures roll back membership
+removal. Conflict mapping covers known SQLSTATEs through provider exception wrappers;
+no automatic destructive retry. Injected tests prove rollback/error mapping, not
+actual concurrent races or future football FK behavior.
+React owner-only controls/direct-route guard require exact case-sensitive team-name
+confirmation. API ownership/CSRF remain authoritative.400 allows deliberate retry
+with fresh CSRF;401 returns to sign-in;403/404 remove controls;409/network/unexpected
+success require refresh and cleared confirmation before another attempt. Success
+handles empty204, cleans user-scoped caches and preserves a route the user already
+navigated to. Other-team keys are retained. Frontend build/lint/46 cases independently
+passed; backend139 and working browser are owner-reported. Source/docs publication
+and CI remain. Current-operation AUTH-003 acceptance is verified locally; every future
+team-owned operation must carry its own authorization/isolation tests.

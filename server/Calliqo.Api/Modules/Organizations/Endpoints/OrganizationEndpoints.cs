@@ -90,6 +90,16 @@ public static class OrganizationEndpoints
         .ProducesProblem(StatusCodes.Status404NotFound)
         .ProducesProblem(StatusCodes.Status415UnsupportedMediaType);
 
+        api.MapDelete("/teams/{teamId:guid}", DeleteTeamAsync)
+        .RequireAuthorization()
+        .WithName("DeleteTeamV1")
+        .Produces(StatusCodes.Status204NoContent)
+        .ProducesProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound)
+        .ProducesProblem(StatusCodes.Status409Conflict);
+
         return api;
     }
 
@@ -289,6 +299,58 @@ public static class OrganizationEndpoints
 
             _ => throw new InvalidOperationException(
                 "Unexpected team rename result.")
+        };
+    }
+
+    private static async Task<IResult> DeleteTeamAsync(
+        Guid teamId,
+        HttpContext context,
+        IAntiforgery antiforgery,
+        TeamSettings settings,
+        CancellationToken cancellationToken)
+    {
+        context.Response.Headers.CacheControl = "no-store";
+
+        try
+        {
+            await antiforgery.ValidateRequestAsync(context);
+        }
+        catch (AntiforgeryValidationException)
+        {
+            return Results.Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                title: "Invalid request.",
+                detail: "Refresh the page and try again.");
+        }
+
+        var result = await settings.DeleteAsync(
+            CurrentUserId(context),
+            teamId,
+            cancellationToken);
+
+        return result switch
+        {
+            DeleteTeamStatus.Deleted =>
+                Results.NoContent(),
+
+            DeleteTeamStatus.NotFound =>
+                Results.NotFound(),
+
+            DeleteTeamStatus.Forbidden =>
+                Results.Problem(
+                    statusCode: StatusCodes.Status403Forbidden,
+                    title: "Team owner permission required."),
+
+            DeleteTeamStatus.Conflict =>
+                Results.Problem(
+                    statusCode: StatusCodes.Status409Conflict,
+                    title: "Team could not be deleted.",
+                    detail:
+                        "The team changed or still has related records. " +
+                        "Refresh the page before trying again."),
+
+            _ => throw new InvalidOperationException(
+                "Unexpected team deletion result.")
         };
     }
 

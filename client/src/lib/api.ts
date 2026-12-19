@@ -65,10 +65,10 @@ export class ApiError extends Error {
   }
 }
 
-async function requestJson(
+async function request(
   path: string,
   options: RequestInit = {},
-): Promise<unknown> {
+): Promise<Response> {
   const response = await fetch(path, {
     ...options,
     credentials: 'same-origin',
@@ -86,12 +86,20 @@ async function requestJson(
         problem = parsed.data
       }
     } catch {
-      // An error response may have an empty or non-JSON body.
+      // Error responses may have an empty or non-JSON body.
     }
 
     throw new ApiError(response.status, problem)
   }
 
+  return response
+}
+
+async function requestJson(
+  path: string,
+  options: RequestInit = {},
+): Promise<unknown> {
+  const response = await request(path, options)
   const body: unknown = await response.json()
   return body
 }
@@ -190,4 +198,26 @@ export async function renameTeam(
       },
     ),
   )
+}
+
+export async function deleteTeam(teamId: string): Promise<void> {
+  const id = z.uuid().parse(teamId)
+
+  const csrf = csrfSchema.parse(
+    await requestJson('/api/v1/auth/csrf'),
+  )
+
+  const response = await request(
+    `/api/v1/teams/${encodeURIComponent(id)}`,
+    {
+      method: 'DELETE',
+      headers: {
+        'X-CSRF-TOKEN': csrf.requestToken,
+      },
+    },
+  )
+
+  if (response.status !== 204) {
+    throw new Error('Unexpected team deletion response.')
+  }
 }

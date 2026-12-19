@@ -876,3 +876,148 @@ cleanup, staged review/check, commit/push AUTH-003: add owner-only team name edi
 remains before AUTH-003 completion; DOM-001 dependency is unchanged. Obtain owner
 approval before starting that next development feature. No separate status-only
 commit cycle; include these docs with the feature.
+
+## AUTH-003 team-name checkpoint published / CI verified (2026-12-19)
+Owner published66eb910c0c3a56f306a3884d79b5dbea7fd1a503, AUTH-003: add owner-only
+team name editing (#11). Local HEAD/origin and live GitHub main matched; worktree
+was clean before these notes. Commit includes API/service/validator, React editing,
+backend/frontend tests and acceptance docs. Connector verified workflow50477993378
+completed successfully for that exact SHA; Backend checks and Frontend checks both
+succeeded. https://github.com/Ravynnox/Calliqo/actions/runs/50477993378.
+Codex previously ran local frontend build/lint/31 tests (all passed); backend123
+passing/browser checks are owner-reported. No new local suite rerun or CI job-log
+case-count extraction. Git show --check HEAD finds the two previously flagged
+blank-line spaces in OrganizationContracts.cs:17 and Program.cs:44 still committed.
+Cosmetic cleanup may join the next meaningful owner change; no history rewrite.
+AUTH-003 remains open for actual deletion HTTP authorization, with DOM-001 dependency
+intact. Next proposed work is team-deletion behavior/permissions and real endpoint
+isolation tests; owner approval required before starting walkthrough. No external
+issue/Project writes or Git mutations by Codex. Include these post-CI documentation
+notes with the next meaningful checkpoint; no separate status-only commit cycle.
+
+## AUTH-003 team-deletion walkthrough approved (2026-12-19)
+Owner accepted owner-only deletion walkthrough. Reviewed current instructions,
+state/roadmap/architecture/identity decision/tracking/access/module/test source.
+Local HEAD/origin and live main remain66eb910; only post-CI docs are uncommitted.
+Live issue#11 is open; no external writes. No new production/test execution.
+Walkthrough behavior: DELETE /api/v1/teams/{teamId}, no request body. Require valid
+session/current explicit team Owner with matching organization membership and CSRF.
+Return204 no body; anonymous401, readable Coach/Viewer403, missing/inaccessible404,
+invalid CSRF400, known DB constraint/concurrency conflict409. Repeated delete404.
+Delete only selected team and all its team memberships in one Serializable transaction,
+with access lookup inside the transaction. Preserve organization, organization
+memberships, users/sessions and sibling/foreign teams. Allow deletion of last team;
+empty organization is retained. This is permanent deletion of current team records,
+not archiving or a cascade into future football data. Keep Restrict FKs; related
+records/serialization/deadlock conflicts roll back and return409 with manual refresh.
+No automatic destructive retries. Unwrap provider exception chains for known SQLSTATE
+mapping; unrelated exceptions propagate after rollback. No schema/package/Auth0/DI
+change. Reuse scoped TeamSettings and existing partial OrganizationApiTests fixture.
+Backend first: extend service, add route/CSRF handler and one anonymous theory row,
+new OrganizationApiTests.TeamDeletion.cs with15 cases (16 added overall; expected139
+backend cases, not executed). Coverage: selected-only deletion/all memberships,
+sibling/foreign preservation, Coach/Viewer, foreign/missing, organization-only roles,
+CSRF variants, revoked membership, unverified current Owner/last team, rollback on
+injected FK/unexpected failures after membership removal. Injected failures test
+rollback; they are not actual concurrent-race or future football-FK tests.
+React typed-name confirmation, safe204 handling/cache eviction, UI tests and browser
+checks follow backend result within this approved feature. Typed confirmation is a
+client accident-prevention control; server ownership/CSRF remain the authorization.
+Hold commit and issue closure until full feature evidence/docs publication/CI.
+No source/config/Git/external mutation by Codex. Existing cosmetic whitespace fixes
+may join owner edits. DOM-001 dependency remains until AUTH-003 acceptance review.
+
+## AUTH-003 deletion tests blocked by Application Control (2026-12-19)
+Owner ran dotnet test Calliqo.slnx --no-build. xUnit could not load the integration
+assembly: FileLoadException0x800711C7. Discovery failed; total0, succeeded0, no test
+assertions executed. Expected139 is still a plan, not a result. Source edits/new
+TeamDeletion test file are present; no deletion implementation acceptance claimed.
+Read-only CodeIntegrity Operational log independently confirms3077 and3033 for
+Calliqo.IntegrationTests.dll loaded by testhost.exe. Policy0283ac0f-fff1-49ae-ada1-
+8a933130cad6 matches earlier incidents. Current global.json SDK10.0.400/latestFeature
+selects installed10.0.405; this selection is permitted by repository config.
+Keep Smart App Control enabled. Earlier incidents recovered after owner restart;
+root cause/recovery are not proven. Next owner action: save work, restart Windows,
+start Docker Desktop, build solution then retry tests. If block persists, investigate
+fresh policy/signing events; no blanket exclusions/security-policy weakening advised.
+Codex performed only read-only diagnostics and documentation edits; no restart,
+source/config/security/Git changes or test rerun. React deletion still awaits backend
+verification. Microsoft event reference:
+https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/operations/event-id-explanations.
+
+## AUTH-003 deletion backend passing / React walkthrough (2026-12-19)
+Owner reports139 tests passed after the earlier Application Control block. Read-only
+source inventory139 matches; transaction/owner checks, DELETE route/CSRF/status
+handler and15 new deletion cases plus anonymous row are present. Codex did not
+rerun backend. Recovery cause/restart/security-setting changes are not inferred.
+Git diff --check passes; prior source whitespace was cleaned up by owner. Local
+HEAD/origin and live main remain66eb910; source/docs are uncommitted. Issue#11 open.
+Next React walkthrough within approved feature: refactor private HTTP helper to
+return Response plus existing JSON wrapper; DELETE requires204 and skips JSON parse,
+fresh CSRF each attempt. Add /teams/:teamId/delete, owner-only link, DeleteTeamPage
+with exact case-sensitive typed-name confirmation, useWatch, pending/unmount guards,
+no automatic mutation retries. CSRF400 may be retried deliberately;403/404 remove
+controls;401 uses global sign-in;409/network/unexpected success require fresh team
+read and cleared confirmation before another attempt. Current team data loads afresh;
+focus refetch disabled for this confirmation screen, API authorization authoritative.
+Success cancels pending detail/list reads, removes selected team from user-scoped
+list cache, evicts selected detail when navigating away, and refreshes relevant
+queries. If owner already left, preserve current route and refresh selected-team
+queries without forcing navigation. Other team keys remain intact.
+Proposed15 UI cases bring frontend31 to46 (expected, not executed). Cover exact-name
+confirmation,204/no JSON, role visibility/direct route, cancel, CSRF freshness,
+401 stages,403/404, inaccessible GET,409 refresh/reconfirmation, pending/network
+uncertainty, completion after navigation, invalid ID and unexpected200 response.
+No frontend implementation/testing by Codex. Browser checks use a disposable team
+and include cancellation, deletion/list/reload, other-team retention and old URL404.
+Hold commit until full checkpoint verification; keep AUTH-003 open through acceptance
+review and source/docs publication/CI. No external writes/Git/source/config changes
+by Codex. DOM-001 dependency is unchanged until AUTH-003 completion.
+
+## AUTH-003 browser login blocked by stopped development database (2026-12-19)
+Owner supplied API log: Auth0 login challenge302 then callback500 while
+ApplicationUserProvisioner.GetOrCreateAsync opens calliqo at127.0.0.1:5432.
+Npgsql connection failure/SocketException10061 says connection refused. Read-only
+docker compose ps --all postgres confirms calliqo-postgres-1 postgres18.6 Exited255,
+stopped22 minutes before inspection; no5432 listener was returned by port inspection.
+Why the container stopped is unknown. This is not evidence of an Auth0 callback
+configuration or React deletion bug. Testcontainers uses separate temporary DBs,
+so owner-reported139 passing integration tests do not verify Compose DB availability.
+Next owner action: docker compose up -d --wait postgres, inspect status and API
+HTTPS /health/ready for200 Healthy, then start fresh sign-in from client5173.
+No volume removal/reinitialization, credentials/config/security changes or API
+restart is indicated by current evidence. Codex did not start infrastructure.
+Frontend deletion source is now present. Codex independently ran npm.cmd run build
+in client: succeeded. Lint/46-case frontend suite and browser deletion checks remain
+unverified here. Updated documentation only; no code/Git/external writes.
+
+## Follow-up login output and current services (2026-12-19)
+Read owner attachment3541fcc4: same11:31 connection-refused callback failure supplied
+previously, not new recovery evidence. Current read-only Compose check still shows
+postgres Exited255. HTTPS API readiness probe could not connect to localhost7253;
+no readiness status was obtained. Owner next starts Compose postgres with --wait,
+then starts HTTPS API, checks /health/ready and performs fresh client sign-in.
+No service startup/config/source change by Codex. Browser deletion remains pending.
+
+## AUTH-003 local acceptance ready for owner publication (2026-12-19)
+Owner reports everything working after local-service recovery guidance. Record this
+as owner-reported browser behavior, not independent observation of each manual step.
+Codex previously ran current frontend build successfully; now ran npm.cmd run lint
+and npm.cmd run test: both pass, four test files/46 cases. No backend rerun; owner's
+139 passing result and inspected inventory stand. Reviewed service/route/test source,
+confirmation/error/cache behavior and whitespace cleanup. git diff --check passes.
+Current API read/create/update/delete boundaries plus DB relationship coverage meet
+local AUTH-003 acceptance; work item checkbox updated with evidence. This satisfies
+the owner's explicit requirement to wait for real update/delete endpoints; no
+criterion was silently waived. Future team-owned features require their own tests.
+Keep roadmap In progress and issue open until source/acceptance docs are committed,
+pushed and new CI passes. Local HEAD/origin66eb910; pending changes are deletion API/
+React/tests/docs and the two earlier whitespace cleanups. No external/Git/source
+mutation by Codex. Suggested owner commit AUTH-003: add owner-only team deletion
+(#11). Publication/CI and separately authorized issue/Project wrap-up remain.
+A read-only readiness probe could not connect to7253 during this review; runtime
+availability was not independently confirmed (owner may have stopped the API after
+browser checks). This does not invalidate the passing tests or owner's report; do
+not claim live-service readiness. No service startup or credential/config change.
+DOM-001 remains the next proposed development task after AUTH-003 completion;
+owner approval required before starting. No separate status-only commit cycle.
