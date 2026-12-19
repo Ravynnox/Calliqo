@@ -375,3 +375,30 @@ confirmed104 and exact23503/23001 expectations, constraint names and state reloa
 were inspected. Codex did not rerun this suite. Three API/six database cases are
 ready for owner publication with accumulated docs; no production changes. Keep
 future real HTTP update/delete authorization coverage open. CI remains pending.
+## AUTH-003 partial checkpoint CI success (2026-12-13)
+Commit cc0886f7265860ac9b767b6bf53e1f70ae2d38a6 is published on main. Workflow
+49127964349 completed successfully; Frontend checks and Backend checks both
+succeeded, independently read-back verified through the GitHub connector.
+https://github.com/Ravynnox/Calliqo/actions/runs/49127964349.
+No new local104-case rerun or job-log count extraction. Owner's passing report and
+inspected104-case inventory remain the count evidence. Issue#11 remains open for
+future real update/delete authorization coverage; this is partial completion.
+## Team-name editing checkpoint (reviewed 2026-12-19)
+Backend implementation adds19 API cases to the104 published baseline: one anonymous
+PUT row plus18 cases in OrganizationApiTests.TeamSettings.cs. Source inventory123;
+owner reports suite passes. Codex did not rerun the backend suite. Tests cover owner
+trimmed saved rename/extra-field protection, current Coach/Viewer denial despite
+provider Owner claim, foreign/missing teams, organization-only roles, absent/invalid/
+foreign CSRF, invalid names/JSON/content type, removed membership and persisted
+state unchanged on rejected writes.
+React has15 new cases (31 total): saved trimmed rename/list consistency; two
+non-owner roles; blank input; server field error; fresh CSRF on deliberate retry;
+PUT403/404; GET404; two401 stages; pending/network failure; dirty refetch preservation;
+cancel; invalid ID. Codex executed npm.cmd run build, npm.cmd run lint and npm.cmd
+run test in client on2026-12-19. All succeeded: three test files,31 cases, no failures.
+Owner previously reported the real browser checks work; no independent browser
+observation. No dependency changes or new audit result.
+Git diff --check still flags spaces on otherwise blank source lines:
+OrganizationContracts.cs:17 and Program.cs:44. Owner cleanup is pending. No need
+to rerun functional suites solely for that whitespace cleanup. Owner publication
+and CI remain pending; actual deletion authorization keeps AUTH-003 open.

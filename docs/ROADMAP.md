@@ -105,3 +105,17 @@ AUTH-003 partial checkpoint (2026-12-13): owner reports104 backend cases pass;
 three API and six PostgreSQL boundary cases inspected. Source/test/docs publication
 and new CI pending. Keep In progress and preserve original future write criterion;
 this checkpoint does not complete AUTH-003 or waive DOM-001's dependency.
+AUTH-003 partial checkpoint published in cc0886f (2026-12-13); CI49127964349 passed
+both jobs. Keep In progress/open for real endpoint update/delete authorization
+per owner instruction. Next proposed work is owner-only team-name editing with
+cross-team update tests; owner continuation remains before its walkthrough.
+2026-12-16 AUTH-003 rename update: backend endpoint and19 new cases implemented
+locally; owner reports passing suite, inspected inventory123. React form/tests
+walkthrough follows within this approved feature. End-to-end browser check and
+publication pending. Actual deletion authorization remains before full completion.
+
+2026-12-19 team-name editing checkpoint: backend/API and React implementation are
+present locally. Owner reports browser behavior and backend tests pass (123-case
+inventory). Codex independently ran frontend build/lint/31 tests: all passed.
+Two blank source lines still have trailing spaces; owner cleanup/publication and
+new CI remain. AUTH-003 stays open for actual deletion HTTP authorization.

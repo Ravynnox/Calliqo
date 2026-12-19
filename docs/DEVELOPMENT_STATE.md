@@ -7,8 +7,8 @@ owner controls source/configuration/infrastructure and Git changes. Present
 all actionable walkthroughs directly in chat for every task/document. Never
 read/display actual .env or User Secrets unnecessarily.
 
-## Current state - reviewed 2026-12-13
-- AUTH-002 (#10) is complete at published 527d974 / successful CI49124287415. Issue is closed/completed and its existing Project card is Done, independently read-back verified 2026-12-13. Current task is AUTH-003 (#11), owner approved continuing on 2026-12-13. Owner reports all 104 backend cases pass after API/database isolation additions and the SQLSTATE correction. This partial checkpoint is ready for owner commit/push; AUTH-003 stays open for future real endpoint authorization.
+## Current state - reviewed 2026-12-16
+- AUTH-002 (#10) is complete at published 527d974 / successful CI49124287415. Issue is closed/completed and its existing Project card is Done, independently read-back verified 2026-12-13. Current task is AUTH-003 (#11), owner approved continuing on 2026-12-13. Owner reports all 104 backend cases pass after API/database isolation additions and the SQLSTATE correction. This partial checkpoint is published in cc0886f with successful CI49127964349; AUTH-003 stays open for future real endpoint authorization.
 - Published backend checkpoint: fb4d8fe organization/team API, preceded by the
   authentication/session checkpoints. CI 49033874772 passed for fb4d8fe.
 - Local React onboarding is implemented: sign-in/session handling, authorized team
@@ -793,3 +793,86 @@ open per owner's explicit choice until real update/delete endpoints and caller-
 authorization tests exist; no external status/body write is authorized here.
 DOM-001's recorded dependency is not implicitly waived. Future feature sequencing
 must be resolved explicitly after publication. No separate status-only doc commit.
+## AUTH-003 API/database checkpoint published / CI verified (2026-12-13)
+Owner published cc0886f7265860ac9b767b6bf53e1f70ae2d38a6, AUTH-003: verify current
+API and database isolation (#11). Local HEAD/origin reference and live GitHub main
+matched; worktree was clean before these notes. GitHub connector read-back confirms
+workflow49127964349 completed successfully and both Backend checks and Frontend
+checks succeeded for that head SHA. No job-log test-count extraction performed;
+owner-reported104 backend cases and inspected source inventory stand. No new local
+suite rerun or independent browser observation.
+https://github.com/Ravynnox/Calliqo/actions/runs/49127964349.
+Live issue#11 independently verified open. No issue/Project writes performed;
+original full CRUD criterion remains unchecked per owner's explicit instruction.
+Next proposed work within AUTH-003: real owner-only team-name editing with CSRF,
+validation, persisted-member authorization and cross-team update tests. This is a
+proposal awaiting owner continuation, not implemented behavior or an approved new
+permission rule. Real deletion authorization remains after that. DOM-001's recorded
+dependency remains intact. Include post-CI notes in the next meaningful owner commit;
+no separate status-only commit cycle. No Git mutations performed by Codex.
+## AUTH-003 team-name editing walkthrough approved (2026-12-16)
+Owner accepted continuation of the proposed owner-only team-name editing feature.
+Session startup instructions/state/roadmap/architecture/identity ADR/tracking/current
+issue and source were read. Local HEAD/origin reference and live main match cc0886f;
+only post-CI docs are uncommitted. Live issue#11 is open; no external writes authorized.
+Backend checkpoint first: PUT /api/v1/teams/{teamId}/name with {name}, 200 TeamSummary.
+Only current explicit team Owners with matching organization membership may rename.
+Coach/Viewer members get403; missing/inaccessible teams get404; unauthenticated401.
+Email verification remains a creation gate, with no additional rename gate. Validate
+JSON and raw max120/nonblank names, store trimmed names, require antiforgery, return
+no-store/Problem Details. Only Name is set; request IDs, roles and ownership fields
+are ignored. A scoped TeamSettings operation reuses current read access lookup and
+includes exact team/organization/caller/Owner-membership predicates in its SQL UPDATE.
+The single update executes immediately and does not call SaveChanges. Team names
+use last-write-wins; no optimistic token/migration is added for this scalar setting.
+Provide RenameTeamRequest and validator, typed rename outcome, DI registrations,
+route/handler in OrganizationEndpoints. No new dependency/schema/Auth0 configuration.
+Tests reuse OrganizationApiTests helpers via a partial class in a new
+OrganizationApiTests.TeamSettings.cs file. Add one anonymous PUT InlineData and18
+cases covering saved/trimmed rename, extra-field protection, Coach/Viewer role
+changes with provider Owner claim, other/missing team404, three organization-only
+roles, missing/invalid/foreign CSRF, three name errors, three malformed/type/null JSON
+cases, non-JSON415 and removed membership404. Expected backend total123 (104+19),
+not an executed result. Existing test class needs only the partial modifier plus
+anonymous data row; no test-auth abstraction refactor or extra database fixture.
+React edit form, cache invalidation, UI tests and browser validation follow after
+backend checks pass within this approved workflow. Hold commit until the feature
+checkpoint is reviewable end-to-end. Keep AUTH-003 open for remaining deletion
+endpoint authorization as explicitly required. DOM-001 dependency is unchanged.
+Codex has made documentation edits only; no code/config/package/Git/external writes.
+## AUTH-003 backend rename verified by owner / React walkthrough (2026-12-16)
+Owner reports all backend tests pass. Read-only source inventory counts123 cases;
+TeamSettings, validator, request, DI, PUT handler and19 added API cases are present.
+Codex did not rerun the suite. Owner-only SQL update predicates and request/CSRF
+handling were inspected. Local HEAD/origin and live main remain cc0886f; source
+changes are uncommitted. Issue#11 is open; no external writes performed.
+Git diff --check flags whitespace-only lines in OrganizationContracts.cs line17
+and Program.cs line44; owner cleanup included in chat. No other whitespace error.
+React walkthrough now provides rename API/schema, owner-only edit link/route,
+EditTeamPage with accessible validation, no automatic write retries, fresh CSRF,
+duplicate-submission/unmount guards and user-scoped cache refresh. Dirty input
+must survive query refetches. Backend403/404 stop further editing;401 uses existing
+sign-in handling. No new package, migration or Auth0 configuration.
+Frontend code/tests are proposed in chat, not implemented or executed by Codex.
+Expected15 new UI cases (31 total with existing16), pending owner run. Owner browser
+rename persistence/list checks remain. Hold commit until this feature checkpoint
+is validated end-to-end. AUTH-003 stays open for actual deletion authorization;
+DOM-001 dependency remains. Documentation edits only by Codex.
+
+## AUTH-003 team-name feature reviewed (2026-12-19)
+Resumed interrupted review at owner's request. React API/schema, owner link/route,
+EditTeamPage and15 new UI cases are present. Owner previously reported browser
+checks work. Codex independently ran client build, lint and tests: all succeeded,
+31 cases across three files. Backend123 passing remains owner-reported; source
+inventory rechecked123. No source/config/Git mutation by Codex.
+Git diff --check reports only existing blank-line spaces in OrganizationContracts.cs
+line17 and Program.cs line44. Owner must remove those spaces before publication.
+No functional suite rerun is required solely for that cleanup. Current source/docs
+remain uncommitted. Local HEAD/origin and live GitHub main match cc0886f; issue#11
+verified open on2026-12-19, body/Project not updated. Documentation refreshed for
+implemented local behavior and verified frontend evidence. Next: owner whitespace
+cleanup, staged review/check, commit/push AUTH-003: add owner-only team name editing
+(#11), then verify new CI. No closing keyword: actual deletion HTTP authorization
+remains before AUTH-003 completion; DOM-001 dependency is unchanged. Obtain owner
+approval before starting that next development feature. No separate status-only
+commit cycle; include these docs with the feature.

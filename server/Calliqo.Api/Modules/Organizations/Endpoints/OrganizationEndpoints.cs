@@ -79,6 +79,17 @@ public static class OrganizationEndpoints
         .Produces<TeamSummary>()
         .ProducesProblem(StatusCodes.Status404NotFound);
 
+        api.MapPut("/teams/{teamId:guid}/name", RenameTeamAsync)
+        .RequireAuthorization()
+        .WithName("RenameTeamV1")
+        .Accepts<RenameTeamRequest>("application/json")
+        .Produces<TeamSummary>()
+        .ProducesValidationProblem()
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound)
+        .ProducesProblem(StatusCodes.Status415UnsupportedMediaType);
+
         return api;
     }
 
@@ -180,6 +191,105 @@ public static class OrganizationEndpoints
         return Results.Created(
             $"/api/v1/teams/{created.Team.Id:D}",
             created);
+    }
+
+    private static async Task<IResult> RenameTeamAsync(
+    Guid teamId,
+    HttpContext context,
+    IAntiforgery antiforgery,
+    IValidator<RenameTeamRequest> validator,
+    TeamSettings settings,
+    CancellationToken cancellationToken)
+    {
+        context.Response.Headers.CacheControl = "no-store";
+
+        try
+        {
+            await antiforgery.ValidateRequestAsync(context);
+        }
+        catch (AntiforgeryValidationException)
+        {
+            return Results.Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                title: "Invalid request.",
+                detail: "Refresh the page and try again.");
+        }
+
+        if (!context.Request.HasJsonContentType())
+        {
+            return Results.Problem(
+                statusCode: StatusCodes.Status415UnsupportedMediaType,
+                title: "JSON content is required.");
+        }
+
+        RenameTeamRequest? request;
+
+        try
+        {
+            request = await context.Request
+                .ReadFromJsonAsync<RenameTeamRequest>(
+                    cancellationToken);
+        }
+        catch (JsonException exception)
+        {
+            var field = exception.Path == "$.name"
+                ? "name"
+                : "body";
+
+            return Invalid(context, new Dictionary<string, string[]>
+            {
+                [field] = ["Provide a valid JSON value."]
+            });
+        }
+
+        if (request is null)
+        {
+            return Invalid(context, new Dictionary<string, string[]>
+            {
+                ["body"] = ["Provide a team name."]
+            });
+        }
+
+        var validation = await validator.ValidateAsync(
+            request,
+            cancellationToken);
+
+        if (!validation.IsValid)
+        {
+            var errors = validation.Errors
+                .GroupBy(error => error.PropertyName)
+                .ToDictionary(
+                    group => group.Key,
+                    group => group
+                        .Select(error => error.ErrorMessage)
+                        .Distinct()
+                        .ToArray());
+
+            return Invalid(context, errors);
+        }
+
+        var result = await settings.RenameAsync(
+            CurrentUserId(context),
+            teamId,
+            request.Name!,
+            cancellationToken);
+
+        return result.Status switch
+        {
+            RenameTeamStatus.Renamed =>
+                Results.Ok(result.Team!),
+
+            RenameTeamStatus.Forbidden =>
+                Results.Problem(
+                    statusCode: StatusCodes.Status403Forbidden,
+                    title: "Team owner permission required."),
+
+            RenameTeamStatus.NotFound =>
+                Results.NotFound(),
+
+            _ => throw new InvalidOperationException(
+                "Unexpected team rename result.")
+        };
     }
 
     private static Guid CurrentUserId(HttpContext context) =>

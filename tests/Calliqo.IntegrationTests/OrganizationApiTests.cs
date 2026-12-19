@@ -22,7 +22,7 @@ using Xunit;
 
 namespace Calliqo.IntegrationTests;
 
-public sealed class OrganizationApiTests :
+public sealed partial class OrganizationApiTests :
     IClassFixture<TicketStoreDatabaseFixture>,
     IDisposable
 {
@@ -58,6 +58,9 @@ public sealed class OrganizationApiTests :
     [InlineData(
         "GET",
         "/api/v1/teams/00000000-0000-0000-0000-000000000001")]
+    [InlineData(
+        "PUT",
+        "/api/v1/teams/00000000-0000-0000-0000-000000000001/name")]
     public async Task AnonymousRequests_ReturnUnauthorized(
         string method,
         string path)

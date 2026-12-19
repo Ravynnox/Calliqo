@@ -287,3 +287,20 @@ The current read permission includes Owner, Coach and Viewer. Roles do not grant
 access to another team's football data; future writes require explicit permission
 checks. Initial entitlement assumption remains authorized-team access without billing.
 Focused endpoint tests are present and owner-reported passing. React integration is owner-verified and published in 218cdf7 with successful CI 49122824549; broader AUTH-003 write/relationship/role coverage remains pending.
+## Team-name update contract (implemented locally; reviewed 2026-12-19)
+PUT /api/v1/teams/{teamId}/name accepts JSON {name}: nonblank string, raw length
+at most120, stored trimmed. Requires a valid session, current team Owner with
+matching organization membership, and CSRF. Returns200 TeamSummary; anonymous401,
+readable non-owner403, missing/inaccessible404, invalid JSON/name/CSRF400,
+non-JSON415. Name errors use errors.name; malformed/null body uses errors.body.
+Problem Details include traceId; handler responses set no-store. Only Name changes;
+request IDs, roles and ownership fields cannot reassign the team. The SQL UPDATE
+includes exact team/organization/current caller Owner predicates. Concurrent valid
+renames use last-write-wins. No migration, new dependency or Auth0 change.
+React exposes an owner-only edit link and /teams/:teamId/settings route, validates
+names, obtains fresh CSRF per attempt, refreshes user-scoped detail/list queries,
+and handles400/401/403/404/network outcomes without automatic mutation retries.
+Owner reports browser checks work. Codex ran frontend build, lint and31 tests on
+2026-12-19: all passed. Backend123-case passing result is owner-reported; source
+inventory confirmed. Source/docs publication and new CI remain pending. AUTH-003
+stays open for actual deletion endpoint authorization.

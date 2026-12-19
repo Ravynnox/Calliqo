@@ -12,9 +12,9 @@ In progress locally with owner approval on 2026-12-13. Existing #11 remains open
 [AUTH-002 (#10)](https://github.com/Ravynnox/Calliqo/issues/10)
 
 ## Acceptance criteria
-- [x] Integration tests cover unauthorized access with two distinct teams. Published baseline plus owner-reported 104-case checkpoint; current checkpoint publication remains pending.
+- [x] Integration tests cover unauthorized access with two distinct teams. Published baseline plus owner-reported 104-case checkpoint, published cc0886f with successful CI49127964349.
 - [ ] Cross-team reads, inserts, updates, deletes, and relationship references are rejected.
-- [x] Authorized multi-team users operate within the selected authorized team. New multi-team API case is present and owner-reported passing; publication pending.
+- [x] Authorized multi-team users operate within the selected authorized team. Multi-team API case is owner-reported passing and published in cc0886f; CI49127964349 passed both jobs.
 - [x] Isolation rules and applicable database constraints are documented in TEAM_ACCESS.md, including the distinction between integrity and HTTP caller authorization.
 
 ## Evidence and remaining work
@@ -39,9 +39,9 @@ Keep AUTH-003 open until the real future update/delete endpoints and their isola
 tests are implemented. Preserve all original acceptance criteria. Current API tests
 and the upcoming database integrity tests are partial checkpoints, not completion
 of authorization for absent operations. Do not close the issue or silently relax
-DOM-001's documented dependency. Current API/database checkpoint has owner-reported 104 passing backend cases; source inventory confirmed. Publication remains pending. Reference: docs/TEAM_ACCESS.md.
+DOM-001's documented dependency. Current API/database checkpoint has owner-reported 104 passing backend cases; published cc0886f and successful CI49127964349 are verified. Reference: docs/TEAM_ACCESS.md.
 
-## API/database checkpoint verified locally; publication pending
+## API/database checkpoint published and CI verified
 OrganizationApiTests adds three current-API cases. OrganizationBoundaryTests adds
 six real-PostgreSQL cases: two invalid membership inserts, one invalid relationship
 update, two restrictive parent deletes and an unrelated unreferenced-team delete
@@ -49,6 +49,31 @@ control. Owner reports104 passing cases after correcting operation-specific SQLS
 expectations (23503 insert/update;23001 RESTRICT delete). Constraint names and
 fresh-context saved-state checks remain. Codex inspected source/inventory and ran
 git diff --check (passed); it did not rerun the104-case suite.
-Next: owner commit/push tests and documentation, then CI verification. Reference
-#11 without closing keywords. Keep issue open for real future update/delete HTTP
+Published cc0886f7265860ac9b767b6bf53e1f70ae2d38a6; workflow49127964349 passed frontend and backend checks, verified by connector read-back. Live issue#11 remains open. Keep issue open for real future update/delete HTTP
 caller-authorization tests. These integrity tests do not satisfy that criterion.
+
+Owner approved the team-name editing walkthrough on 2026-12-16. Backend owner-only PUT, validation/CSRF and cross-team update tests come first; React form follows. Deletion
+authorization remains separate pending work. No remote issue/Project mutation.
+## Team-name update checkpoint started (2026-12-16)
+Chat walkthrough provides backend files and19 API cases; expected123 total is not
+an execution result. Reuse existing schema/dependencies and test fixture. Owner-only
+rule is based on current database team membership, not provider/organization claims.
+Only name changes. UI and its tests remain after backend verification; hold feature
+commit until end-to-end checkpoint. Keep full CRUD criterion open through deletion.
+## Local backend rename checkpoint passing (2026-12-16)
+Owner reports tests pass. Inspected source inventory123 includes19 added rename
+cases; request/validator/service/DI/endpoint and partial test file are present.
+No Codex suite rerun. React implementation/tests/browser verification and owner
+publication remain. Expected frontend31 cases is a plan, not a passing result.
+Issue remains open and full CRUD criterion unchecked for actual deletion endpoint
+authorization. No issue/Project update authorized or performed.
+
+## Team-name feature review (2026-12-19)
+API/service/validator, React rename request/form/route and tests are implemented
+locally. Owner reports backend suite and browser checks pass. Backend case inventory
+is123; Codex did not rerun backend. Codex ran frontend build, lint and31 tests:
+all succeeded (three test files). Source/docs are uncommitted; live main remains
+cc0886f. Whitespace cleanup needed at OrganizationContracts.cs:17/Program.cs:44,
+then owner staged review/commit/push and new CI. Suggested commit: AUTH-003: add
+owner-only team name editing (#11). Keep full CRUD checkbox unchecked for actual
+deletion endpoint authorization. Live issue#11 verified open; no external writes.

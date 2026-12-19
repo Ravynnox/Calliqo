@@ -4,6 +4,7 @@ import { Link, Route, Routes, useParams } from 'react-router'
 import { z } from 'zod'
 import { ApiError, getSession, getTeam, getTeams } from './lib/api'
 import CreateOrganizationPage from './features/organization/CreateOrganizationPage'
+import EditTeamPage from './features/teams/EditTeamPage'
 
 const actionClass =
   'inline-flex min-h-11 items-center justify-center rounded-lg ' +
@@ -234,6 +235,14 @@ function TeamPage({ userId }: { userId: string }) {
           <dd className="mt-1 font-medium">{team.data.role}</dd>
         </dl>
       </div>
+      {team.data.role === 'Owner' && (
+        <Link
+          to={`/teams/${team.data.id}/settings`}
+          className={actionClass}
+        >
+          Edit team name
+        </Link>
+      )}
     </section>
   )
 }
@@ -309,6 +318,12 @@ export default function App() {
           path="/organizations/new"
           element={
             <CreateOrganizationPage session={session.data} />
+          }
+        />
+        <Route
+          path="/teams/:teamId/settings"
+          element={
+            <EditTeamPage userId={session.data.userId} />
           }
         />
         <Route

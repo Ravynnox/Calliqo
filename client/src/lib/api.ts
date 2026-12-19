@@ -153,3 +153,41 @@ export async function createOrganization(
     }),
   )
 }
+
+export const renameTeamRequestSchema = z.object({
+  name: z
+    .string()
+    .max(120, 'Use 120 characters or fewer.')
+    .trim()
+    .min(1, 'Enter a team name.'),
+})
+
+export type RenameTeamRequest = z.infer<
+  typeof renameTeamRequestSchema
+>
+
+export async function renameTeam(
+  teamId: string,
+  input: RenameTeamRequest,
+): Promise<TeamSummary> {
+  const id = z.uuid().parse(teamId)
+  const request = renameTeamRequestSchema.parse(input)
+
+  const csrf = csrfSchema.parse(
+    await requestJson('/api/v1/auth/csrf'),
+  )
+
+  return teamSchema.parse(
+    await requestJson(
+      `/api/v1/teams/${encodeURIComponent(id)}/name`,
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': csrf.requestToken,
+        },
+        body: JSON.stringify(request),
+      },
+    ),
+  )
+}

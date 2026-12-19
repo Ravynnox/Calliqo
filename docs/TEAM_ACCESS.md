@@ -61,7 +61,7 @@ relationship isolation remains separate work; these cases alone do not finish it
 ## AUTH-003 current API/database checkpoint (2026-12-13)
 Owner reports104 backend cases pass. Source inventory confirmed:95 published cases
 plus three current-API cases and six database-boundary cases. Codex reviewed source
-without independently rerunning the104-case suite. Current additions are uncommitted.
+without independently rerunning the104-case suite. These additions are published in cc0886f with successful CI49127964349.
 
 API cases cover assigned multi-team selection across/within organizations, hidden
 siblings/other teams, selective membership removal and foreign-ID creation attempts
@@ -84,9 +84,23 @@ Foreign keys enforce relational consistency; they do not authorize HTTP callers
 or constrain arbitrary privileged direct SQL. Owner explicitly requires AUTH-003
 to remain open until real future update/delete endpoints and their authorization
 tests exist. Preserve that open criterion and the recorded DOM-001 dependency.
-Publication/CI for this partial checkpoint remain pending.
+Publication cc0886f and CI49127964349 success are verified; future HTTP write authorization remains pending.
 
 References:
 - https://www.postgresql.org/docs/18/ddl-constraints.html
 - https://www.postgresql.org/docs/18/errcodes-appendix.html
 - https://learn.microsoft.com/en-us/ef/core/saving/cascade-delete
+
+## Team-name editing (implemented locally; reviewed 2026-12-19)
+PUT /api/v1/teams/{teamId}/name authorizes current explicit team Owners with
+matching organization membership. Owner ->200; current Coach/Viewer ->403;
+missing/inaccessible team ->404; anonymous ->401. Provider/organization roles
+alone grant no permission. CSRF and name validation are required. Only Name
+changes; IDs, organization and memberships remain. The SQL UPDATE includes
+current caller Owner/membership predicates. Valid assigned Owners have no extra
+email-verification gate; verification still gates organization creation.
+Concurrent valid renames use last-write-wins. React hides owner controls from
+other roles, blocks direct-route editing and handles later403/404; API permission
+checks remain authoritative. Owner reports browser flow works. Backend123 passing
+is owner-reported; Codex independently ran frontend build/lint/31 tests, all passed.
+Publication/CI pending. AUTH-003 remains open for actual deletion authorization.
